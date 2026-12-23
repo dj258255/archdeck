@@ -2,7 +2,7 @@
 
 코드로 그리고 관리하는 아키텍처 · ERD. 상자와 선을 짧은 문법으로 적으면 배치와 선 긋기는 자동. 출력은 SVG · PNG · PDF · draw.io · Excalidraw, 그리고 상자를 누르면 상세가 열리는 HTML 한 파일.
 
-[English](README.md)
+[브라우저에서 써 보기](https://dj258255.github.io/archdeck/) · [English](README.md)
 
 ![.dg 파일로 그린 온라인 쇼핑몰](docs/images/online-shop.png)
 

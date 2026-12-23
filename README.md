@@ -2,7 +2,7 @@
 
 Architecture diagrams and ERDs as code. Write boxes and lines in a small text grammar; placement and line routing are automatic. Output: SVG, PNG, PDF, draw.io, Excalidraw, or one HTML page where a box opens its own detail.
 
-[한국어](README.ko.md)
+[Try it in the browser](https://dj258255.github.io/archdeck/) · [한국어](README.ko.md)
 
 ![An online shop drawn from a .dg file](docs/images/online-shop.en.png)
 

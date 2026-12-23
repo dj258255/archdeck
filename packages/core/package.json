@@ -4,6 +4,13 @@
   "description": "Text grammar -> auto-laid-out architecture diagrams and ERDs as SVG or one HTML page. Runs in browsers and Node.",
   "type": "module",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dj258255/archdeck.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/dj258255/archdeck#readme",
+  "bugs": "https://github.com/dj258255/archdeck/issues",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

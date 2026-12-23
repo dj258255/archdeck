@@ -4,6 +4,13 @@
   "description": "Architecture diagrams and ERDs as code: init, render, serve, export and check, for people and AI coding tools",
   "type": "module",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dj258255/archdeck.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/dj258255/archdeck#readme",
+  "bugs": "https://github.com/dj258255/archdeck/issues",
   "bin": {
     "archdeck": "./dist/cli.js"
   },

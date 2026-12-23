@@ -1,0 +1,134 @@
+{
+  "name": "archdeck-vscode",
+  "displayName": "%name%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "archdeck",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.90.0",
+    "node": ">=20"
+  },
+  "categories": [
+    "Visualization",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "architecture",
+    "diagram",
+    "erd",
+    "diagram-as-code",
+    "markdown"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "languages": [
+      {
+        "id": "archdeck",
+        "aliases": [
+          "Archdeck"
+        ],
+        "extensions": [
+          ".dg"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "archdeck",
+        "scopeName": "source.archdeck",
+        "path": "./syntaxes/archdeck.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "archdeck.preview",
+        "title": "%preview%",
+        "category": "Archdeck",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "archdeck.source",
+        "title": "%source%",
+        "category": "Archdeck",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "archdeck.pdf",
+        "title": "%pdf%",
+        "category": "Archdeck",
+        "icon": "$(file-pdf)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "archdeck.preview",
+          "when": "resourceLangId == archdeck",
+          "group": "navigation"
+        },
+        {
+          "command": "archdeck.source",
+          "when": "activeWebviewPanelId == archdeck.preview",
+          "group": "navigation"
+        },
+        {
+          "command": "archdeck.pdf",
+          "when": "activeWebviewPanelId == archdeck.preview",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "archdeck.pdf",
+          "when": "resourceExtname == .dg",
+          "group": "3_compare"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "archdeck.source",
+          "when": "activeWebviewPanelId == archdeck.preview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Archdeck",
+      "properties": {
+        "archdeck.openPreview": {
+          "type": "boolean",
+          "default": true,
+          "description": "%openPreview%"
+        },
+        "archdeck.browserPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "%browserPath%"
+        }
+      }
+    },
+    "markdown.markdownItPlugins": true
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "node scripts/build.mjs --vsix",
+    "test:app": "node test/app.mjs"
+  },
+  "devDependencies": {
+    "@types/vscode": "~1.90.0",
+    "archdeck": "workspace:*",
+    "archdeck-core": "workspace:*",
+    "esbuild": "^0.28.2"
+  }
+}

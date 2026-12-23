@@ -1,0 +1,7 @@
+# Inside the stock hold (made-up example). Opens inside the opened Orders box
+fig stock "Inside the stock hold" box=row
+
+node lock  "Hold lock" "one per product" icon=tabler:lock
+node timer "Expiry job" "every minute" icon=tabler:clock
+
+lock -> timer "expiry time"

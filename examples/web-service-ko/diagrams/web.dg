@@ -1,0 +1,33 @@
+# 비동기 작업이 있는 3계층 웹 서비스. 일반 예시
+fig web "3계층 웹 서비스"
+cols client edge entry app data store
+rows sync async
+
+lane pub "공개 인터넷"
+lane vpc "내부망"
+zone tier "상태 없는 앱 계층" kind=ours : lb api
+
+node user  "사용자" "브라우저 · 모바일 앱" @pub col=client row=sync icon=person
+node cdn   "CDN" "정적 파일 · 엣지 캐시" @pub col=edge row=sync icon=edge
+node lb    "로드 밸런서" "TLS · 상태 확인" @vpc col=entry row=sync icon=gateway no=1
+node api   "API 서버" "상태 없음 · 자동 증설" @vpc col=app row=sync icon=server view=req no=2
+node cache "캐시" "자주 읽는 값" @vpc col=data row=sync icon=key order=1
+node db    "데이터베이스" "주 서버 + 복제본" @vpc col=data row=sync icon=storage order=2 no=3
+node queue "작업 큐" "사라지지 않는 메시지" @vpc col=app row=async icon=topic
+node work  "작업 서버" "메일 · 보고서" @vpc col=data row=async icon=agent
+node obj   "파일 저장소" "첨부 · 내보내기" @vpc col=store row=async icon=file st=plan
+
+user -> cdn "HTTPS" k=sync
+cdn -> lb "캐시에 없음" k=sync
+lb -> api k=sync
+api -> cache "먼저 읽기" k=rule
+api -> db "SQL" k=data
+api -> queue "작업 넣기" k=evt
+queue -> work k=evt g=al
+work -> obj "결과" k=data
+
+legend line sync "요청 · 응답"
+legend line data "데이터"
+legend line evt "이벤트"
+legend line rule "조회"
+legend st plan "점선 테두리: 만드는 중"

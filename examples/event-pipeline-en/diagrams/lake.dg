@@ -1,0 +1,19 @@
+# Inside the storage. Opens when the "Storage" box (view=lake) is clicked
+fig lake "Inside the storage: raw, clean, query"
+cols load keep tidy query
+rows main upkeep
+
+node w     "Load job" "commits per checkpoint" col=load icon=pipeline
+node raw   "Raw table" "by day, append only" col=keep icon=storage
+node job   "Daily cleanup" "drops duplicate keys" col=tidy row=upkeep icon=clean
+node clean "Clean table" "one row per key" col=tidy icon=storage
+node q     "Query view" "clean + today's raw" col=query icon=metrics
+
+w -> raw "write" k=data
+raw -> job k=data
+job -> clean "insert" k=data
+clean -> q k=rule
+raw -> q "today" k=rule
+
+legend line data "data"
+legend line rule "lookup"

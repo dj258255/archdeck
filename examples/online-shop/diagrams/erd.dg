@@ -1,0 +1,34 @@
+# 주문 DB 테이블(지어낸 예시). 「주 DB」를 누르면 펼쳐짐
+fig erd "주문 DB 테이블"
+
+table users "회원"
+  id bigint pk
+  email varchar(255) uk
+  name text
+  created_at timestamptz
+
+table products "상품"
+  id bigint pk
+  name text
+  price numeric(10,2)
+  stock int
+
+table orders "주문"
+  id bigint pk
+  user_id bigint fk=users.id
+  status text
+  total numeric(12,2)
+  ordered_at timestamptz
+
+table order_items "주문 상품"
+  order_id bigint pk fk=orders.id
+  product_id bigint pk fk=products.id
+  quantity int
+
+table payments "결제"
+  id bigint pk
+  order_id bigint uk fk=orders.id
+  method text
+  paid_at timestamptz null
+
+users -> orders "주문"

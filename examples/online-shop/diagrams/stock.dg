@@ -1,0 +1,7 @@
+# 재고 예약 안(지어낸 예시). 펼친 주문 서비스 안에서 다시 펼쳐짐
+fig stock "재고 예약 안" box=row
+
+node lock  "예약 잠금" "상품 단위" icon=tabler:lock
+node timer "만료 작업" "1분마다" icon=tabler:clock
+
+lock -> timer "만료 시각"

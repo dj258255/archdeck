@@ -1,0 +1,33 @@
+# A typical event pipeline: collect, queue, process, store, query. Generic example
+# flow: dots run along the lines
+fig pipe "A typical event pipeline" flow
+cols source ingest topic process store query
+rows main side
+
+lane src "Senders"
+lane plat "Platform"
+zone core "Streaming part" kind=ours : in tp sp
+
+node app "Apps and devices" "send events" @src col=source icon=screen
+node in  "Ingest API" "checks the format" @plat col=ingest icon=endpoint no=1
+node tp  "Message broker" "a topic per type" @plat col=topic icon=topic no=2
+node sp  "Stream processing" "clean, aggregate" @plat col=process icon=pipeline no=3
+node lk  "Storage" "columnar files" @plat col=store icon=storage view=lake
+node bi  "Dashboards" "queries, alerts" @plat col=query icon=metrics st=plan
+node dlq "Dead letters" "bad format" @plat col=topic row=side icon=alarm
+
+app -> in "HTTPS batch" k=sync
+in -> tp "write" k=data g=al
+tp -> sp k=data g=al1
+sp -> lk "periodic" k=data g=eo
+lk -> bi "SQL" k=rule
+in -> dlq "reject" k=dlq
+
+legend line data "data"
+legend line sync "call"
+legend line dlq "rejected"
+legend line rule "lookup"
+legend st plan "dashed ring: not built yet"
+
+# another view of the same boxes, laid out on its own
+view pipe-core "Streaming part only" : @core lk dlq

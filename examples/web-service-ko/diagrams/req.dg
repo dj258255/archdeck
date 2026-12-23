@@ -1,0 +1,22 @@
+# 요청 한 건이 지나는 길. 일반 예시
+fig req "요청이 지나는 길"
+cols a b c d e
+rows main fail
+
+node u "클라이언트" "요청을 보냄" col=a icon=screen
+node g "게이트웨이" "인증 · 요청 수 제한" col=b icon=gateway no=1
+node s "서비스" "입력 확인" col=c icon=server no=2
+node d "데이터베이스" "트랜잭션으로 저장" col=d icon=storage no=3
+node r "응답" "201 Created" col=e icon=quality
+node x "오류" "번호를 붙인 4xx · 5xx" col=c row=fail icon=alarm
+
+u -> g "POST /orders" k=sync
+g -> s k=sync
+s -> d "INSERT" k=data
+d -> r k=sync
+s -> x "잘못된 입력" k=dlq
+x -> u "나중에 다시" k=dlq
+
+legend line sync "호출"
+legend line data "쓰기"
+legend line dlq "오류 경로"

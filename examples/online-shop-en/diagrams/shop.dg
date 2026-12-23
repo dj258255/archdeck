@@ -1,0 +1,50 @@
+# A whole online shop (made-up example). Boxes with a blue + open in place on click; double-click goes inside
+fig shop "Online shop" box=row legend=right
+cols user edge service data ops
+rows r1 r2 r3 r4
+
+zone edge "Public zone" : cdn lb waf
+zone svc  "Services (Kubernetes)" kind=ours : gw order pay user
+zone data "Data" : db cache mq
+zone ops  "Operations" : mon log lake
+
+node web    "Web and apps" "Next.js, iOS, Android" col=user row=r2 icon=tabler:device-mobile
+node admin  "Admin console" "internal back office" col=user row=r4 icon=tabler:layout-dashboard
+node cdn    "CDN" "static files, images" col=edge row=r1 icon=tabler:world-www tag=Shared
+node waf    "Web firewall" "blocks bots and attacks" col=edge row=r2 icon=tabler:firewall-check
+node lb     "Load balancer" "ends TLS" col=edge row=r3 icon=tabler:load-balancer
+node gw     "API gateway" "auth, routing, rate limit" col=service row=r2 icon=tabler:api
+node user   "Accounts" "sign-in, profile" col=service row=r1 icon=tabler:users tag=Accounts
+node order  "Orders" "cart, order, stock" col=service row=r3 icon=tabler:shopping-cart tag=Orders view=order
+node pay    "Payments" "external provider" col=service row=r4 icon=tabler:credit-card tag=Payments st=plan
+node db     "Order DB" "PostgreSQL, 2 replicas" col=data row=r3 icon=tabler:database view=data
+node cache  "Cache" "sessions, products" col=data row=r2 icon=tabler:bolt
+node mq     "Event bus" "order and payment events" col=data row=r4 icon=tabler:arrows-shuffle
+node lake   "Analytics store" "loaded daily" col=ops row=r4 icon=tabler:bucket
+node mon    "Metrics and alerts" "dashboards, on-call" col=ops row=r2 icon=tabler:heartbeat
+node log    "Logs" "one place to search" col=ops row=r3 icon=tabler:file-search
+
+web -> cdn "static files"
+web -> waf "HTTPS" k=sync
+waf -> lb k=sync
+lb -> gw k=sync
+admin -> gw "office network" k=sync
+gw -> user k=sync
+gw -> order "order" k=sync no=1
+order -> pay "pay" k=sync no=2
+order -> db "write" no=3
+order -> cache "read" k=rule
+order -> mq "order placed" k=evt no=4
+pay -> mq "payment done" k=evt
+mq -> lake "load"
+db -> log k=met
+mq -> mon k=met
+
+legend line sync "request"
+legend line data "data"
+legend line evt "event"
+legend line rule "lookup"
+legend line met "metrics"
+legend st plan "dashed ring: in progress"
+
+view buy "Purchase only" : web waf lb gw order pay db mq

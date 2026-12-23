@@ -1,0 +1,43 @@
+/* archdeck 그림 페이지(build · serve · export html)의 틀 */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"ArchDeck","Pretendard","Pretendard Variable",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+header{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--rule)}
+#figs{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}
+button{font:inherit;font-size:14px;color:var(--sub);background:none;border:1px solid transparent;border-radius:6px;min-height:32px;padding:4px 10px;cursor:pointer}
+button:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 6%,transparent)}
+button:focus-visible,svg.ifig .inode:focus-visible .fhit{outline:2px solid var(--acc);outline-offset:1px}
+#figs button[aria-current]{color:var(--fg);font-weight:650;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+#zoom{display:flex;gap:4px}
+#zoom button{border-color:var(--rule);min-width:34px}
+.fig{padding:16px 20px 32px}
+.fig[hidden]{display:none}
+.path{display:flex;flex-wrap:wrap;align-items:center;font-size:20px;font-weight:650;margin:0 0 12px}
+.path button{font-size:inherit;padding:0 4px;color:var(--acc)}
+.path button::after{content:"/";color:var(--faint);margin-left:8px}
+.pic{overflow:auto}
+/* 펼친 상자: 점선 테두리와 접기 표시 */
+svg.ifig .inode[data-view]{cursor:pointer}
+svg.ifig .fz.fexp{cursor:zoom-out}
+svg.ifig .fz.fexp>path,svg.ifig .fz.fexp>rect{fill:transparent;stroke:var(--acc);stroke-width:1.2;stroke-dasharray:5 4}
+svg.ifig .fz.fexp text{fill:var(--acc)}
+svg.ifig .fold{cursor:pointer}
+svg.ifig .fold circle{fill:var(--bg);stroke:var(--acc);stroke-width:1.2}
+svg.ifig .fold path{fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round}
+svg.ifig .fold:hover circle,svg.ifig .fold:focus-visible circle{fill:var(--acc)}
+svg.ifig .fold:hover path,svg.ifig .fold:focus-visible path{stroke:var(--bg)}
+svg.ifig .fold:focus{outline:none}
+.pic.zin{cursor:grab;padding-bottom:16px}
+.pic svg.ifig{display:block;width:100%;height:auto;margin:0 auto}
+.fwrap.lr{display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+.fwrap.lr svg.ifig{flex:none;margin:0}
+.fwrap.lr p.flg{flex-direction:column}
+/* 좁은 칸에서는 범례가 그림 아래로 가므로 가로로 늘어놓음 */
+@media (max-width:800px){.fwrap.lr>p.flg{flex:0 1 auto;flex-flow:row wrap;max-width:none}}
+#tip{position:fixed;z-index:9;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:6px 10px;border-radius:6px;background:var(--fg);color:var(--bg);font-size:13px;line-height:1.5;pointer-events:none}
+#tip.rows{display:grid;grid-template-columns:max-content auto;gap:1px 12px}#tip.rows span:nth-child(odd){opacity:.65}
+#tip[hidden]{display:none}
+@media print{#tip,header,.path button{display:none}.fig,.fig[hidden]{display:block;break-after:page}}
+/* 확대해서 옆으로 옮겨도 범례는 제자리(--pane: 칸 너비, page.js) */
+.pic.zin:not(:has(.fwrap)),.pic.zin .fwrap.lr{display:grid;grid-template-columns:minmax(100%,max-content)}
+.pic.zin .fwrap.lr{width:max-content;min-width:100%}
+.pic.zin p.flg{position:sticky;left:0;justify-self:start;max-width:var(--pane)}

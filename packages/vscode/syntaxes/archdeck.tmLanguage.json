@@ -1,0 +1,11 @@
+{
+  "scopeName": "source.archdeck",
+  "patterns": [
+    { "match": "(^|\\s)#.*$", "name": "comment.line.number-sign.archdeck" },
+    { "begin": "\"", "end": "\"|$", "name": "string.quoted.double.archdeck" },
+    { "match": "^\\s*(fig|space|cols|rows|lane|zone|region|legend|node|table|view)(?=\\s)", "captures": { "1": { "name": "keyword.control.archdeck" } } },
+    { "match": "->", "name": "keyword.operator.archdeck" },
+    { "match": "\\b([A-Za-z][\\w-]*)(=)([^\\s\"]*)", "captures": { "1": { "name": "variable.parameter.archdeck" }, "2": { "name": "keyword.operator.archdeck" }, "3": { "name": "constant.other.archdeck" } } },
+    { "match": "@[\\p{L}\\p{N}_-]+", "name": "entity.name.type.archdeck" }
+  ]
+}

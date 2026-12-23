@@ -1,0 +1,9 @@
+{
+  "name": "아키덱: 코드로 그리는 아키텍처 그림",
+  "description": ".dg 파일을 열면 코드 옆에 그림 표시, 마크다운 미리보기의 dg 블록도 그림으로 표시",
+  "preview": "코드 옆에 그림 열기",
+  "source": "이 그림의 코드 열기",
+  "pdf": "PDF로 열기",
+  "openPreview": ".dg 파일을 열 때 코드 옆에 그림도 표시",
+  "browserPath": "PDF를 만들 Chrome · Edge · Chromium 위치. 비우면 설치된 것 사용"
+}

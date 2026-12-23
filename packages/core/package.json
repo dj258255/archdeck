@@ -1,0 +1,68 @@
+{
+  "name": "archdeck-core",
+  "version": "0.1.0",
+  "description": "Text grammar -> auto-laid-out architecture diagrams and ERDs as SVG or one HTML page. Runs in browsers and Node.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js"
+    },
+    "./packs/lucide": {
+      "types": "./dist/packs/lucide.generated.d.ts",
+      "import": "./dist/packs/lucide.generated.js"
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "import": "./dist/archdeck.esm.min.mjs"
+    },
+    "./archdeck.min.js": "./dist/archdeck.min.js",
+    "./packs/tabler": {
+      "types": "./dist/packs/tabler.generated.d.ts",
+      "import": "./dist/packs/tabler.generated.js"
+    },
+    "./packs/logo": {
+      "types": "./dist/packs/logo.generated.d.ts",
+      "import": "./dist/packs/logo.generated.js"
+    }
+  },
+  "files": [
+    "dist",
+    "fonts",
+    "icon-packs",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "./dist/element.js",
+    "./dist/browser.js",
+    "./dist/archdeck.min.js",
+    "./dist/archdeck.esm.min.mjs"
+  ],
+  "scripts": {
+    "assets": "node scripts/gen-assets.mjs",
+    "build": "node scripts/gen-assets.mjs && tsc -p tsconfig.json && node scripts/bundle.mjs",
+    "typecheck": "node scripts/gen-assets.mjs && tsc -p tsconfig.json --noEmit",
+    "test": "node scripts/gen-assets.mjs && tsc -p tsconfig.json && node --test test/*.test.ts",
+    "lint": "eslint src test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "keywords": [
+    "architecture",
+    "diagram",
+    "erd",
+    "diagram-as-code",
+    "svg"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

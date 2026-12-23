@@ -1,0 +1,125 @@
+# archdeck
+
+Architecture diagrams and ERDs as code. Write boxes and lines in a small text grammar; placement and line routing are automatic. Output: SVG, PNG, PDF, draw.io, Excalidraw, or one HTML page where a box opens its own detail.
+
+[한국어](README.ko.md)
+
+![An online shop drawn from a .dg file](docs/images/online-shop.en.png)
+
+```
+fig shop "Online shop" box=row
+node web   "Web app" icon=screen
+node order "Order service" "cart, checkout" icon=server
+node db    "Order DB" icon=storage view=erd
+web -> order "HTTPS" k=sync
+order -> db "write"
+```
+
+## Packages
+
+| Path | What |
+|---|---|
+| `packages/cli` | `archdeck` command: `init`, `render`, `serve`, `build`, `export`, `check`, `import`, `tree`, `rename`, `mcp`, and more |
+| `packages/core` | `archdeck-core`: grammar, layout, exports, `<archdeck-figure>`, `archdeck.min.js`. Browser and Node, no runtime dependencies |
+| `packages/vscode` | VS Code: a `.dg` file opens with its picture beside it, ` ```dg ` blocks are pictures in the Markdown preview |
+| `packages/obsidian` | Obsidian: `.dg` files and ` ```dg ` blocks in notes are drawn |
+| `examples/` | An online shop, an event pipeline and a three-tier web service, in English and Korean |
+
+## Install
+
+Not on npm yet. From this repository, with Node 22 or newer and pnpm:
+
+```bash
+pnpm install
+pnpm build
+pnpm archdeck serve examples/online-shop-en      # live preview on 127.0.0.1
+pnpm archdeck render -i examples/online-shop-en/diagrams/shop.dg -o shop.svg
+```
+
+PNG and PDF use an installed Chrome, Edge or Chromium. `--browser-path` or `CHROME_PATH` picks one.
+
+## Add it to a project
+
+```bash
+node <this repository>/packages/cli/dist/cli.js init <project> --command "node <this repository>/packages/cli/dist/cli.js"
+```
+
+Creates `docs/architecture/` with a first diagram, a section in `AGENTS.md`, the MCP server in `.mcp.json`, and a skill and hook for Claude Code. Files that exist are kept or only added to.
+
+## With AI coding tools
+
+| Way | What it does |
+|---|---|
+| `archdeck mcp` | MCP server (stdio): `guide`, `check`, `render`, `icons` |
+| `archdeck hook` | Claude Code hook: checks the `.dg` file just edited and hands back the problems with line numbers |
+| `archdeck guide` | The whole grammar on one page, for a rules file |
+| `archdeck check <folder> --json` | Problems as JSON, for scripts and CI |
+
+## Grammar
+
+```
+fig web "Three-tier web service"
+cols client edge app data            # columns, left to right
+lane vpc "Private network"           # outer band, boxes join with @vpc
+zone tier "App tier" kind=ours : lb api
+node lb  "Load balancer" "TLS" @vpc col=edge icon=gateway no=1
+node api "API servers" "stateless" @vpc col=app icon=server
+node db  "Database" "primary + replica" @vpc col=data icon=storage
+lb -> api k=sync
+api -> db "SQL" k=data               # k = data, sync, ctrl, evt, dlq, met, rule
+legend line data "data"
+view app "Inside the network" : @vpc -lb   # another figure from the same boxes
+```
+
+`cols`, `rows` and `col=` are optional: without them the columns follow the lines.
+
+An ERD uses `table` lines, and `fk=` draws the relation:
+
+```
+fig erd "Shop database"
+table users "Members"
+  id bigint pk
+  email text uk
+table orders
+  id bigint pk
+  user_id bigint fk=users.id
+```
+
+`view=<figure id>` on a box opens that figure. The full reference is [the guide](packages/core/assets/ai-guide.md), also printed by `archdeck guide`.
+
+## Looks
+
+| Where | Choices |
+|---|---|
+| `box=` | `icon`, `card`, `row` |
+| `style=` | `clean`, `sketch`, `mono`, `blueprint` |
+| `legend=` | `bottom`, `right`, `left`, `top`, `none` |
+| Colours, dark mode, background | `deck.json` `"theme"` |
+
+On the `fig` line for one figure, in `deck.json` for all of them.
+
+## Formats
+
+- Out: `svg`, `png`, `pdf`, `html`, `drawio`, `excalidraw`, `mermaid`, `d2`, `plantuml`
+- In: SQL (`CREATE TABLE`), Mermaid (flowchart, erDiagram), draw.io
+
+## In a page
+
+```html
+<script src="archdeck.min.js"></script>   <!-- packages/core/dist/archdeck.min.js -->
+<pre class="dg">fig a "Hello"
+node web "Web" icon=screen
+node db "DB" icon=storage
+web -> db "SQL"</pre>
+```
+
+## Development
+
+```bash
+pnpm lint && pnpm typecheck && pnpm test
+pnpm pack:test       # packs both packages and runs them in an empty project, offline
+```
+
+## License
+
+[Apache-2.0](LICENSE). Bundled: Pretendard (OFL-1.1), Lucide (ISC), Tabler Icons (MIT), Simple Icons (CC0-1.0); their license files are in `packages/core/fonts/` and `packages/core/icon-packs/`. Product logos are trademarks of their owners.

@@ -1,0 +1,9 @@
+# 주문 DB 안(지어낸 예시)
+fig data "주문 DB 구성" box=row
+
+node primary "주 DB" "쓰기" icon=tabler:database view=erd
+node replica "읽기 복제" "2대" icon=tabler:database-export
+node backup  "백업" "매일 · 7일 보관" icon=tabler:archive
+
+primary -> replica "복제"
+primary -> backup "스냅샷"

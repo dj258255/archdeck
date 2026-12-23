@@ -1,0 +1,9 @@
+{
+  "id": "archdeck",
+  "name": "Archdeck",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Architecture diagrams and ERDs as code: .dg files open as pictures, dg blocks in notes are drawn.",
+  "author": "Archdeck",
+  "isDesktopOnly": false
+}

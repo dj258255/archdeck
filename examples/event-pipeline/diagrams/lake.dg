@@ -1,0 +1,19 @@
+# 저장소 안. 구성도의 「저장소」 상자(view=lake)를 누르면 펼쳐지는 그림
+fig lake "저장소 안: 원본 · 정제 · 조회"
+cols 받기 쌓기 정리 조회
+rows 본선 관리
+
+node w     "적재 작업" "체크포인트마다 커밋" col=받기 icon=pipeline
+node raw   "원본 테이블" "날짜별 · 덧붙이기만" col=쌓기 icon=storage
+node job   "매일 정리" "키로 중복 제거" col=정리 row=관리 icon=clean
+node clean "정제 테이블" "키당 한 행" col=정리 icon=storage
+node q     "조회 뷰" "정제 + 오늘 원본" col=조회 icon=metrics
+
+w -> raw "쓰기" k=data
+raw -> job k=data
+job -> clean "넣기" k=data
+clean -> q k=rule
+raw -> q "오늘 것" k=rule
+
+legend line data "데이터"
+legend line rule "조회"

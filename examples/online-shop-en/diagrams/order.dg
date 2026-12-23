@@ -1,0 +1,11 @@
+# Inside Orders (made-up example). Opens in place when "Orders" in the whole picture is clicked
+fig order "Inside Orders" box=row
+
+node api    "Order API" "REST, checks input" icon=tabler:api
+node cart   "Cart" "kept per customer" icon=tabler:shopping-cart
+node stock  "Stock hold" "released after 10 min" icon=tabler:package view=stock
+node outbox "Outbox" "saved in the same transaction" icon=tabler:send
+
+api -> cart
+cart -> stock "hold" k=sync
+stock -> outbox "confirm"

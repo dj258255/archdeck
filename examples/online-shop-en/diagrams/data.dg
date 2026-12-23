@@ -1,0 +1,9 @@
+# Inside the order DB (made-up example)
+fig data "Order DB setup" box=row
+
+node primary "Primary" "writes" icon=tabler:database view=erd
+node replica "Read replicas" "2 servers" icon=tabler:database-export
+node backup  "Backup" "daily, kept 7 days" icon=tabler:archive
+
+primary -> replica "replicate"
+primary -> backup "snapshot"

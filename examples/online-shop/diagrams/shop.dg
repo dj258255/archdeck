@@ -1,0 +1,50 @@
+# 온라인 쇼핑몰 전체 구성(지어낸 예시). 파란 + 표시가 있는 상자는 누르면 그 자리에서 펼쳐지고, 두 번 누르면 안으로 들어감
+fig shop "온라인 쇼핑몰" box=row legend=right
+cols 사용자 입구 서비스 데이터 운영
+rows r1 r2 r3 r4
+
+zone edge "공개 구간" : cdn lb waf
+zone svc  "서비스 · 쿠버네티스" kind=ours : gw order pay user
+zone data "데이터" : db cache mq
+zone ops  "운영" : mon log lake
+
+node web    "웹 · 앱" "Next.js · iOS · Android" col=사용자 row=r2 icon=tabler:device-mobile
+node admin  "관리자 화면" "사내 백오피스" col=사용자 row=r4 icon=tabler:layout-dashboard
+node cdn    "CDN" "정적 파일 · 이미지" col=입구 row=r1 icon=tabler:world-www tag=공용
+node waf    "웹 방화벽" "봇 · 공격 차단" col=입구 row=r2 icon=tabler:firewall-check
+node lb     "로드 밸런서" "TLS 종료" col=입구 row=r3 icon=tabler:load-balancer
+node gw     "API 게이트웨이" "인증 · 경로 · 속도 제한" col=서비스 row=r2 icon=tabler:api
+node user   "회원 서비스" "로그인 · 프로필" col=서비스 row=r1 icon=tabler:users tag=회원팀
+node order  "주문 서비스" "장바구니 · 주문 · 재고" col=서비스 row=r3 icon=tabler:shopping-cart tag=주문팀 view=order
+node pay    "결제 서비스" "외부 PG 연동" col=서비스 row=r4 icon=tabler:credit-card tag=결제팀 st=plan
+node db     "주문 DB" "PostgreSQL · 읽기 복제 2" col=데이터 row=r3 icon=tabler:database view=data
+node cache  "캐시" "세션 · 상품" col=데이터 row=r2 icon=tabler:bolt
+node mq     "이벤트 버스" "주문 · 결제 이벤트" col=데이터 row=r4 icon=tabler:arrows-shuffle
+node lake   "분석 저장소" "하루 단위 적재" col=운영 row=r4 icon=tabler:bucket
+node mon    "지표 · 알림" "대시보드 · 호출" col=운영 row=r2 icon=tabler:heartbeat
+node log    "로그" "모아 찾기" col=운영 row=r3 icon=tabler:file-search
+
+web -> cdn "정적 파일"
+web -> waf "HTTPS" k=sync
+waf -> lb k=sync
+lb -> gw k=sync
+admin -> gw "사내망" k=sync
+gw -> user k=sync
+gw -> order "주문" k=sync no=1
+order -> pay "결제" k=sync no=2
+order -> db "쓰기" no=3
+order -> cache "읽기" k=rule
+order -> mq "주문 완료" k=evt no=4
+pay -> mq "결제 완료" k=evt
+mq -> lake "적재"
+db -> log k=met
+mq -> mon k=met
+
+legend line sync "요청"
+legend line data "데이터"
+legend line evt "이벤트"
+legend line rule "조회"
+legend line met "지표"
+legend st plan "점선 테두리: 만드는 중"
+
+view buy "구매 흐름만" : web waf lb gw order pay db mq

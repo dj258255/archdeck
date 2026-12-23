@@ -1,0 +1,9 @@
+{
+  "name": "Archdeck: architecture diagrams as code",
+  "description": "Shows .dg diagrams beside their code, and draws dg blocks in the Markdown preview",
+  "preview": "Open the diagram beside the code",
+  "source": "Open the code of this diagram",
+  "pdf": "Open as PDF",
+  "openPreview": "Show the diagram beside the code when a .dg file opens.",
+  "browserPath": "Chrome, Edge or Chromium for PDF. Empty: the installed one."
+}

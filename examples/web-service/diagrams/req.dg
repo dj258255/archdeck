@@ -1,0 +1,22 @@
+# One request, step by step. Generic example.
+fig req "Request path"
+cols a b c d e
+rows main fail
+
+node u "Client" "sends request" col=a icon=screen
+node g "Gateway" "auth, rate limit" col=b icon=gateway no=1
+node s "Service" "validates input" col=c icon=server no=2
+node d "Database" "writes in a transaction" col=d icon=storage no=3
+node r "Response" "201 Created" col=e icon=quality
+node x "Error" "4xx / 5xx with an id" col=c row=fail icon=alarm
+
+u -> g "POST /orders" k=sync
+g -> s k=sync
+s -> d "INSERT" k=data
+d -> r k=sync
+s -> x "invalid" k=dlq
+x -> u "retry later" k=dlq
+
+legend line sync "call"
+legend line data "write"
+legend line dlq "error path"

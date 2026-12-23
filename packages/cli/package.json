@@ -1,0 +1,47 @@
+{
+  "name": "archdeck",
+  "version": "0.1.0",
+  "description": "Architecture diagrams and ERDs as code: init, render, serve, export and check, for people and AI coding tools",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "archdeck": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test test/*.test.ts",
+    "lint": "eslint src test"
+  },
+  "dependencies": {
+    "archdeck-core": "workspace:*"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/render.d.ts",
+      "import": "./dist/render.js"
+    },
+    "./pdf": {
+      "types": "./dist/pdf.d.ts",
+      "import": "./dist/pdf.js"
+    }
+  },
+  "main": "./dist/render.js",
+  "types": "./dist/render.d.ts",
+  "keywords": [
+    "architecture",
+    "diagram",
+    "erd",
+    "diagram-as-code",
+    "cli",
+    "mcp",
+    "ai"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}

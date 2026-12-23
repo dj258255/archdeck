@@ -1,0 +1,33 @@
+# Three-tier web service with an async job path. Generic example.
+fig web "Three-tier web service"
+cols client edge entry app data store
+rows sync async
+
+lane pub "Public internet"
+lane vpc "Private network"
+zone tier "Stateless app tier" kind=ours : lb api
+
+node user  "User" "browser or mobile app" @pub col=client row=sync icon=person
+node cdn   "CDN" "static files, edge cache" @pub col=edge row=sync icon=edge
+node lb    "Load balancer" "TLS, health checks" @vpc col=entry row=sync icon=gateway no=1
+node api   "API servers" "stateless, autoscaled" @vpc col=app row=sync icon=server view=req no=2
+node cache "Cache" "hot reads" @vpc col=data row=sync icon=key order=1
+node db    "Database" "primary + replica" @vpc col=data row=sync icon=storage order=2 no=3
+node queue "Job queue" "durable messages" @vpc col=app row=async icon=topic
+node work  "Workers" "emails, reports" @vpc col=data row=async icon=agent
+node obj   "Object storage" "files, exports" @vpc col=store row=async icon=file st=plan
+
+user -> cdn "HTTPS" k=sync
+cdn -> lb "cache miss" k=sync
+lb -> api k=sync
+api -> cache "read-through" k=rule
+api -> db "SQL" k=data
+api -> queue "enqueue job" k=evt
+queue -> work k=evt g=al
+work -> obj "results" k=data
+
+legend line sync "request, response"
+legend line data "data"
+legend line evt "event"
+legend line rule "lookup"
+legend st plan "dashed ring: planned"

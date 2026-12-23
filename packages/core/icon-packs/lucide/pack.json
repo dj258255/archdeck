@@ -1,0 +1,15 @@
+{
+  "id": "lucide",
+  "name": "Lucide",
+  "license": "ISC",
+  "source": "https://lucide.dev",
+  "homepage": "https://lucide.dev",
+  "author": "Lucide Icons and Contributors",
+  "copyright": "Copyright (c) Lucide Icons and Contributors; Feather-derived icons Copyright (c) 2013-present Cole Bemis (MIT)",
+  "version": "1.94.0",
+  "licenseFile": "LICENSE",
+  "icons": 2198,
+  "droppedBrands": [
+    "bitcoin"
+  ]
+}

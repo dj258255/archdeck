@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+dist/
+site/
+*.tsbuildinfo
+packages/core/src/assets.generated.ts
+packages/core/src/figsvg.generated.ts
+packages/core/src/page-engine.generated.ts
+packages/core/src/fonts.generated.ts

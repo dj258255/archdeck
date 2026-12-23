@@ -1,0 +1,19 @@
+{
+  "name": "archdeck-obsidian",
+  "version": "0.1.0",
+  "description": "Obsidian plugin: .dg files open as pictures and dg blocks in notes are drawn",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "test": "node scripts/build.mjs",
+    "test:app": "node test/app.mjs"
+  },
+  "devDependencies": {
+    "archdeck-core": "workspace:*",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.8.7"
+  }
+}

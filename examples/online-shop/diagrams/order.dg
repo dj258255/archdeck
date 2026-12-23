@@ -1,0 +1,11 @@
+# 주문 서비스 안(지어낸 예시). 전체 그림의 「주문 서비스」를 누르면 그 자리에 펼쳐짐
+fig order "주문 서비스 안" box=row
+
+node api    "주문 API" "REST · 입력 검사" icon=tabler:api
+node cart   "장바구니" "회원별 임시 저장" icon=tabler:shopping-cart
+node stock  "재고 예약" "10분 뒤 풀림" icon=tabler:package view=stock
+node outbox "보낼 이벤트" "같은 트랜잭션으로 저장" icon=tabler:send
+
+api -> cart
+cart -> stock "예약" k=sync
+stock -> outbox "주문 확정"

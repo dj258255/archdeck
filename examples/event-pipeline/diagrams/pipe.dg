@@ -1,0 +1,33 @@
+# 이벤트 파이프라인 일반형. 수집 → 토픽 → 스트림 처리 → 저장 → 조회. 일반 예시
+# flow: 선 위로 점이 흐름
+fig pipe "이벤트 파이프라인 일반형" flow
+cols 원천 수집 토픽 처리 저장 조회
+rows 본선 예외
+
+lane src "보내는 쪽"
+lane plat "플랫폼"
+zone core "스트림 구간" kind=ours : in tp sp
+
+node app "앱 · 기기" "이벤트를 보냄" @src col=원천 icon=screen
+node in  "수집 API" "형식 검사 후 씀" @plat col=수집 icon=endpoint no=1
+node tp  "메시지 브로커" "종류별 토픽" @plat col=토픽 icon=topic no=2
+node sp  "스트림 처리" "정제 · 집계" @plat col=처리 icon=pipeline no=3
+node lk  "저장소" "열 형식 파일" @plat col=저장 icon=storage view=lake
+node bi  "대시보드" "조회 · 알림" @plat col=조회 icon=metrics st=plan
+node dlq "격리 토픽" "형식이 틀린 것" @plat col=토픽 row=예외 icon=alarm
+
+app -> in "HTTPS 묶음" k=sync
+in -> tp "쓰기" k=data g=al
+tp -> sp k=data g=al1
+sp -> lk "주기마다" k=data g=eo
+lk -> bi "SQL" k=rule
+in -> dlq "거부" k=dlq
+
+legend line data "데이터"
+legend line sync "호출"
+legend line dlq "걸린 것"
+legend line rule "조회"
+legend st plan "점선 테두리: 아직 없음"
+
+# 같은 상자로 만든 다른 뷰. 스트림 구간과 그 앞뒤만 따로 배치
+view pipe-core "스트림 구간만" : @core lk dlq

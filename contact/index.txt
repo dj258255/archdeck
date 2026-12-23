@@ -1,0 +1,33 @@
+1:"$Sreact.fragment"
+2:"/archdeck/_next/static/chunks/03y4ond8dyvub.js"
+3:I[78436,["$2"],"LangProvider"]
+4:I[91861,["$2"],"SiteHeader"]
+5:I[89730,["$2"],"default"]
+6:I[10294,["$2"],"default"]
+7:"/archdeck/_next/static/chunks/0gblb8cmt80-4.js"
+8:I[72124,["$2","$7"],"NotFoundBody"]
+9:I[91861,["$2"],"SiteFooter"]
+a:I[14671,["$2"],"ConsentBanner"]
+b:I[14671,["$2"],"AdsLoader"]
+c:I[64311,["$2"],"Tips"]
+f:I[76038,["$2"],"ClientPageRoot"]
+10:"/archdeck/_next/static/chunks/2hbbemkzlxqdg.js"
+11:I[26252,["$2","$10"],"default"]
+14:I[75304,["$2"],"OutletBoundary"]
+15:"$Sreact.suspense"
+17:"ViewportBoundary"
+18:I[75304,["$2"],"$17"]
+1a:"MetadataBoundary"
+1b:I[75304,["$2"],"$1a"]
+1d:I[44913,["$2"],"default",1]
+:HL["/archdeck/_next/static/chunks/305rp5ztm21ow.css","style"]
+:HL["/archdeck/fonts/fonts.css","style"]
+e:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$Lf",null,{"Component":"$11","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@12","$@13"]}}],[["$","script","script-0",{"src":"/archdeck/_next/static/chunks/2hbbemkzlxqdg.js","async":true,"nonce":"$undefined"}]],["$","$L14",null,{"children":["$","$15",null,{"name":"Next.MetadataOutlet","children":"$@16"}]}]]}],"p":false,"v":null}}]]
+d:[["children",{"s":"contact","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":null},"c":"$Qe"}]]
+0:{"P":null,"c":["","contact",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/archdeck/_next/static/chunks/305rp5ztm21ow.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/archdeck/_next/static/chunks/03y4ond8dyvub.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"ko","children":[["$","head",null,{"children":[["$","meta",null,{"httpEquiv":"Content-Security-Policy","content":"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"}],["$","meta",null,{"name":"referrer","content":"strict-origin-when-cross-origin"}],["$","link",null,{"rel":"stylesheet","href":"/archdeck/fonts/fonts.css"}]]}],["$","body",null,{"children":["$","$L3",null,{"children":[["$","$L4",null,{}],["$","$L5",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L6",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$L8",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}],["$","$L9",null,{}],["$","$La",null,{}],["$","$Lb",null,{}],["$","$Lc",null,{}]]}]}]]}]]}],"p":false,"v":null},"c":"$Qd"},"h":{"r":["$","$1","h",{"children":[null,["$","$L18",null,{"children":"$L19"}],["$","$L1b",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$15",null,{"name":"Next.Metadata","children":"$L1c"}]}],null]}],null]}],"p":false,"v":null}},"m":"$undefined","G":["$1d",[["$","link","0",{"rel":"stylesheet","href":"/archdeck/_next/static/chunks/305rp5ztm21ow.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"Chooh2s4ZPJVrnBcQz9Az"}
+12:{}
+13:"$e:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+19:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+1e:I[37391,["$2"],"IconMark"]
+16:null
+1c:[["$","title","0",{"children":"연락처 | 아키덱"}],["$","meta","1",{"name":"description","content":"상자와 선만 적으면 배치까지 자동인 아키텍처 그림 도구. AI 도구는 MCP로 연결. 무료, 가입 없음."}],["$","link","2",{"rel":"icon","href":"/archdeck/favicon.ico?favicon.0nbu3ki4oaezy.ico","sizes":"48x48","type":"image/x-icon"}],["$","link","3",{"rel":"icon","href":"/archdeck/icon.svg?icon.1mv66k-mfqfcg.svg","sizes":"any","type":"image/svg+xml"}],["$","link","4",{"rel":"apple-touch-icon","href":"/archdeck/apple-icon.png?apple-icon.0kzrsz6h35qa-.png","sizes":"180x180","type":"image/png"}],["$","$L1e","5",{}]]

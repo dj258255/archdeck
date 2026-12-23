@@ -1,0 +1,14 @@
+# archdeck
+
+> Architecture diagrams and ERDs as code. Plain text with one line per box, column and connection; placement and routing are automatic. Free, runs in the browser, nothing is uploaded.
+
+To edit or write a diagram, read the grammar, change only the lines the request needs and give it to the user in a ```dg block. The user pastes it into the code panel of the editor. In a repository edit the .dg file itself: `archdeck init` adds a skill, an MCP server and a hook for that.
+
+## Docs
+
+- [Diagram grammar](llms-full.txt): every statement, line kinds, icons and an example on one page
+
+## Pages
+
+- [Editor](editor/): text on one side, the diagram on the other, problems with line numbers
+- [Gallery](gallery/): example diagrams to open and change

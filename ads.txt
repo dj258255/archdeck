@@ -1,0 +1,3 @@
+# ads.txt placeholder. Ads are off. After an AdSense account is approved, replace this file with the line
+# AdSense shows under "Ads.txt snippet", in the form:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

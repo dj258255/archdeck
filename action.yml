@@ -1,0 +1,47 @@
+name: archdeck
+description: Draws the dg blocks of Markdown files (README, docs) as SVG pictures and commits what changed
+branding:
+  icon: share-2
+  color: blue
+inputs:
+  files:
+    description: Markdown files or folders, separated by spaces or new lines
+    default: README.md
+  commit:
+    description: "true commits and pushes the pictures. false only checks, and fails when a picture is out of date"
+    default: "true"
+  message:
+    description: Commit message
+    default: Update diagrams
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 24
+    - name: Build archdeck
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npx --yes pnpm@12.10.1 install --frozen-lockfile --filter archdeck...
+        npx --yes pnpm@12.10.1 --filter archdeck... run build
+    - name: Draw
+      shell: bash
+      env:
+        ARCHDECK: ${{ github.action_path }}/packages/cli/dist/cli.js
+        FILES: ${{ inputs.files }}
+        COMMIT: ${{ inputs.commit }}
+        MESSAGE: ${{ inputs.message }}
+      run: |
+        read -r -d '' -a files <<< "$FILES" || true
+        if [ "$COMMIT" != "true" ]; then
+          node "$ARCHDECK" md "${files[@]}" --check
+          exit
+        fi
+        changed="$RUNNER_TEMP/archdeck-changed"
+        node "$ARCHDECK" md "${files[@]}" --write > "$changed"
+        [ -s "$changed" ] || { echo "Pictures are up to date"; exit 0; }
+        while IFS= read -r f; do git add -- "$f"; done < "$changed"
+        git diff --cached --quiet && exit 0
+        git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "$MESSAGE"
+        git push

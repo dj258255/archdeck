@@ -7,7 +7,7 @@ import { diagramPaths, openBoxes, type BuildResult, AI_GUIDE, buildDeck, type Bu
 import { checkResult, checkText, findIcons, hook, mcp } from './ai.js';
 import { Browser, BrowserError, findBrowser, pagePDF, svgPDF, svgPNG } from './chrome.js';
 import { documentHTML } from './document.js';
-import { markdown } from './markdown.js';
+import { checkMarkdown, isMarkdown, markdown, writeAll } from './markdown.js';
 import { RENDER_FORMATS, type RenderFormat, run as renderRun } from './render.js';
 import { readDeck, readText, withPretendard, writeDeck } from './files.js';
 import { rename, tree } from './tree.js';
@@ -52,12 +52,15 @@ const HELP = `archdeck <command> [options]
                                                 lie in any folder under diagrams/; the links go by figure id
   rename <old id> <new id> [dir] [--dry-run]    a new id for a figure: its fig line, every view= that opens it, and
                                                 its file name when that was the id
-  check <dir | file.dg | -> [--strict] [--json] print diagnostics; exit 1 on errors (or warnings with --strict).
+  check <dir | file.dg | file.md | -> [--strict] [--json] print diagnostics; exit 1 on errors (or warnings with --strict).
                                                 --json: {ok, diagnostics, figures} on stdout, for scripts and AI
   md <file.md> [--out <file.md>] [--assets <dir>]
                                                 \`\`\`dg blocks in a Markdown file become SVG images (with fonts) and
                                                 image links in --out (default <name>.out.md, images in <name>-diagrams/);
                                                 \`\`\`dg fig=<id> picks a figure or view of the block. Errors give .md lines
+  md <file.md | folder>... --write [--check]    the same file instead: each picture goes above its \`\`\`dg block, which stays,
+                                                folded. Run it again after an edit; only what differs is written.
+                                                --check writes nothing and exits 1 when a picture is out of date
   pack <dir> [--out <file.archdeck.json>]       the deck folder as one file the web editor opens (Open)
   unpack <file.archdeck.json | share link> <dir>
                                                 a web editor download or share link (…#d=…) as a deck folder
@@ -88,7 +91,7 @@ function args(argv: string[]) {
     if (a.startsWith('--') || /^-[iobes]$/.test(a)) {
       const k = a.startsWith('--') ? a.slice(2) : ({ i: 'input', o: 'out', b: 'background', e: 'format', s: 'scale' } as Record<string, string>)[a[1]];
       const v = argv[i + 1];
-      if (v !== undefined && (!v.startsWith('-') || v === '-') && !['strict', 'help', 'no-font', 'json', 'each', 'dry-run'].includes(k)) { opt[k] = v; i++; } else opt[k] = true;
+      if (v !== undefined && (!v.startsWith('-') || v === '-') && !['strict', 'help', 'no-font', 'json', 'each', 'dry-run', 'write', 'check'].includes(k)) { opt[k] = v; i++; } else opt[k] = true;
     } else pos.push(a);
   }
   return { pos, opt };
@@ -147,6 +150,13 @@ export function main(argv: string[]): number | Promise<number> {
     });
   }
   if (cmd === 'md') {
+    if (opt.write || opt.check) {
+      const paths = pos.slice(1), none = paths.find((p) => !existsSync(p));
+      if (!paths.length || none) { console.error(none ? `no such file: ${none}` : HELP); return 2; }
+      if (opt.out) { console.error('--write changes the file itself: leave --out out'); return 2; }
+      if (opt.assets && (paths.length > 1 || statSync(paths[0]).isDirectory())) { console.error('--assets with --write takes one file: figures of two files may share a name'); return 2; }
+      return writeAll(paths.map((p) => resolve(p)), { assets: typeof opt.assets === 'string' ? resolve(opt.assets) : undefined, font, check: !!opt.check });
+    }
     if (!target || !existsSync(target)) { console.error(target ? `no such file: ${target}` : HELP); return 2; }
     return markdown(resolve(target), typeof opt.out === 'string' ? resolve(opt.out) : undefined, typeof opt.assets === 'string' ? resolve(opt.assets) : undefined, font);
   }
@@ -225,7 +235,7 @@ export function main(argv: string[]): number | Promise<number> {
   if (cmd === 'check') {
     if (target && target !== '-' && !existsSync(target)) { console.error(`no such file or folder: ${target}`); return 2; }
     const one = target !== undefined && (target === '-' || statSync(target).isFile());
-    const r = one ? checkText(readText(target === '-' ? 0 : target), target === '-' ? 'stdin' : basename(target)) : buildDeck(readDeck(deckDir(target)), bo);
+    const r = one && target !== '-' && isMarkdown(target) ? checkMarkdown(readText(target), basename(target)) : one ? checkText(readText(target === '-' ? 0 : target), target === '-' ? 'stdin' : basename(target)) : buildDeck(readDeck(deckDir(target)), bo);
     if (opt.json) console.log(JSON.stringify(checkResult(r), null, 1));
     else for (const [id, m] of Object.entries(r.metrics)) console.error(figLine(id, m));
     const errors = opt.json ? r.diagnostics.filter((d) => d.severity === 'error').length : report(r.diagnostics);

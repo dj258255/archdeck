@@ -1,0 +1,9 @@
+fig flow "AI가 그림을 고치는 순서" box=row legend=none
+node ai   "Claude Code" "코드와 그림을 같이 수정" icon=agent
+node dg   ".dg 파일 · README" "글로 적은 그림" icon=file
+node hook "훅" "고칠 때마다 검사" icon=quality
+node pic  "그림" "SVG · PNG · PDF" icon=screen
+ai -> dg "고침" k=sync
+dg -> hook "자동 실행" k=evt
+hook -> ai "틀린 줄 번호" k=dlq
+dg -> pic "그림"

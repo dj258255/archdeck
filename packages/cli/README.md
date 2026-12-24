@@ -60,9 +60,10 @@ Online shop           shop   diagrams/shop.dg
 | `export <folder> --format pdf` | One PDF: the overview, then every detail below it, linked |
 | `tree`, `rename <old> <new>` | Which diagram opens which, and a new id everywhere at once |
 | `check <folder> --json` | Problems with line numbers, for scripts and AI |
+| `md README.md --write` | The picture of each ` ```dg ` block above it, in the same file. `--check` for CI |
 | `import <file>` | SQL, Mermaid (flowchart, erDiagram), draw.io |
 | `guide`, `icons`, `mcp` | The grammar on one page, icon names, an MCP server |
-| `hook` | For a Claude Code hook: checks the `.dg` file just edited and hands back the problems |
+| `hook` | For a Claude Code hook: checks the `.dg` file or ` ```dg ` block just edited and hands back the problems |
 
 PNG and PDF use an installed Chrome, Edge or Chromium. Node 22 or newer.
 

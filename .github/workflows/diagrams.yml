@@ -1,0 +1,17 @@
+# Draws the dg blocks of the README files after a push, with the action of this repository.
+name: diagrams
+on:
+  push:
+    branches: [main]
+    paths: ['README.md', 'README.ko.md']
+permissions:
+  contents: write
+concurrency: diagrams
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          files: README.md README.ko.md

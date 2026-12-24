@@ -2,7 +2,7 @@
 
 코드로 그리고 관리하는 아키텍처 · ERD. 상자와 선을 짧은 문법으로 적으면 배치와 선 긋기는 자동. 출력은 SVG · PNG · PDF · draw.io · Excalidraw, 그리고 상자를 누르면 상세가 열리는 HTML 한 파일.
 
-[브라우저에서 써 보기](https://dj258255.github.io/archdeck/) · [English](README.md)
+[브라우저에서 써 보기](https://dj258255.github.io/archdeck/) · [AI 연결](https://dj258255.github.io/archdeck/ai/) · [English](README.md)
 
 ![.dg 파일로 그린 온라인 쇼핑몰](docs/images/online-shop.png)
 
@@ -46,13 +46,58 @@ node <이 저장소>/packages/cli/dist/cli.js init <프로젝트> --lang ko --co
 
 `docs/architecture/`(첫 그림), `AGENTS.md` 한 구역, `.mcp.json`(MCP 서버), Claude Code 스킬과 훅을 만듦. 있는 파일은 그대로 두거나 더하기만 함.
 
+## README에 그림 넣기
+
+md 파일에 ` ```dg ` 블록을 적고 `archdeck md README.md --write` 실행. 같은 파일의 블록 위에 그림이 들어가고, 블록은 접힌 채 남음. 아래 그림도 이렇게 만든 것:
+
+<!-- archdeck:figure -->
+![글이 그림이 되는 순서](README.ko-diagrams/readme.svg)
+
+<details><summary>dg</summary>
+
+```dg
+fig readme "글이 그림이 되는 순서" box=row legend=none
+node md  "README.md" "dg 블록" icon=file
+node act "GitHub Action" "push할 때마다" icon=pipeline
+node pic "그림" "README 안의 SVG" icon=screen
+md -> act "push" k=evt
+act -> pic "그리기"
+```
+
+</details>
+<!-- /archdeck:figure -->
+
+고친 뒤에는 다시 실행하거나, push할 때마다 GitHub가 하게 둠:
+
+```yaml
+# .github/workflows/diagrams.yml
+name: diagrams
+on:
+  push:
+    branches: [main]
+    paths: ['**.md']
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dj258255/archdeck@main
+        with:
+          files: README.md docs
+```
+
+`commit: false`면 검사만 함(PR용). 그림이 블록과 다르면 실패. 웹 페이지에서는 `archdeck.min.js`가 블록을 바로 그림.
+
 ## AI 코딩 도구와 같이 쓰기
 
 | 방법 | 하는 일 |
 |---|---|
-| `archdeck mcp` | MCP 서버(stdio): `guide` · `check` · `render` · `icons` |
-| `archdeck hook` | Claude Code 훅: 방금 고친 `.dg`를 검사해 문제를 줄 번호와 함께 전달 |
+| `archdeck mcp` | MCP 서버(stdio): `guide` · `check` · `render` · `markdown` · `icons` |
+| `archdeck hook` | Claude Code 훅: 방금 고친 `.dg`나 ` ```dg ` 블록을 검사해 문제를 줄 번호와 함께 전달 |
 | `archdeck guide` | 문법 전체를 한 장으로 출력. 규칙 파일에 넣는 용도 |
+| 스킬 | `init`이 추가. Claude Code가 정해진 순서로 그림을 그리고 고침 |
 | `archdeck check <폴더> --json` | 문제를 JSON으로. 스크립트 · CI용 |
 
 ## 문법
@@ -113,6 +158,8 @@ web -> db "SQL"</pre>
 ```
 
 ## 개발
+
+테스트는 Node 24 필요. `website/`는 사이트의 AI 연결 페이지와 그것을 붙이는 스크립트.
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test

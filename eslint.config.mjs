@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/*.generated.ts', 'packages/core/assets/**', 'site/**'] },
+  { ignores: ['**/dist/**', '**/*.generated.ts', 'packages/core/assets/**', 'site/**', 'website/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

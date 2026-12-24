@@ -1,6 +1,7 @@
-# A tag such as 0.1.0 makes a GitHub release with the VS Code and Obsidian files. The registries follow when their
-# secrets exist: NPM_TOKEN (npm), VSCE_PAT (VS Code Marketplace), OVSX_PAT (Open VSX). Building and testing sees no
-# secret, and each publishing job only its own.
+# A tag such as 0.1.0 makes a GitHub release with the VS Code and Obsidian files, then publishes to the registries.
+# npm trusts this workflow (npmjs.com, package settings, Trusted Publisher: release.yml, allow npm publish), so there is
+# no token; the first version of a package goes up by hand. VS Code Marketplace and Open VSX follow when their secrets
+# VSCE_PAT and OVSX_PAT exist. Building and testing sees no secret, and each publishing job only its own.
 name: release
 on:
   push:
@@ -18,10 +19,11 @@ jobs:
           node-version: 24
       - name: The tag is the version of every package
         run: |
-          for f in packages/{core,cli,vscode,obsidian}/package.json packages/obsidian/manifest.json; do
+          for f in packages/{core,cli,vscode,obsidian}/package.json packages/obsidian/manifest.json manifest.json; do
             v=$(node -p "require('./$f').version")
             [ "$v" = "$GITHUB_REF_NAME" ] || { echo "$f has version $v, the tag is $GITHUB_REF_NAME"; exit 1; }
           done
+          cmp manifest.json packages/obsidian/manifest.json # Obsidian reads the one at the top
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: pnpm test
@@ -52,6 +54,8 @@ jobs:
   npm:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -60,12 +64,15 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          [ -n "$NODE_AUTH_TOKEN" ] || { echo "No NPM_TOKEN: skipped"; exit 0; }
-          npm publish ./npm/archdeck-core-"$GITHUB_REF_NAME".tgz --access public
-          npm publish ./npm/archdeck-"$GITHUB_REF_NAME".tgz --access public
+      - run: |
+          for p in archdeck-core archdeck; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$p")
+            [ "$code" != 404 ] || { echo "::warning::$p is not on npm yet: publish its first version by hand"; exit 0; }
+            [ "$code" = 200 ] || { echo "npm answered $code for $p"; exit 1; }
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$p/$GITHUB_REF_NAME")
+            if [ "$code" = 200 ]; then echo "$p $GITHUB_REF_NAME is on npm"; continue; fi
+            npm publish "./npm/$p-$GITHUB_REF_NAME.tgz" --access public
+          done
   vscode:
     needs: build
     runs-on: ubuntu-latest
@@ -77,7 +84,7 @@ jobs:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           [ -n "$VSCE_PAT" ] || { echo "No VSCE_PAT: skipped"; exit 0; }
-          npx --yes @vscode/vsce@4.1.1 publish --packagePath release/archdeck.vsix
+          npx --yes @vscode/vsce@4.1.1 publish --skip-duplicate --packagePath release/archdeck.vsix
   openvsx:
     needs: build
     runs-on: ubuntu-latest
@@ -89,4 +96,4 @@ jobs:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
           [ -n "$OVSX_PAT" ] || { echo "No OVSX_PAT: skipped"; exit 0; }
-          npx --yes ovsx@1.5.0 publish release/archdeck.vsix
+          npx --yes ovsx@1.5.0 publish --skip-duplicate release/archdeck.vsix

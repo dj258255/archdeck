@@ -21,10 +21,12 @@ Everything runs in the editor; nothing is sent anywhere.
 - 마크다운 미리보기에서 ` ```dg ` 블록이 그림으로 보임
 - 「PDF로 열기」: 그림 탭의 단추나 `.dg` 파일 오른쪽 클릭. Chrome · Edge · Chromium 필요
 
-## Build
+## Links
 
-`pnpm --filter archdeck-vscode test` writes `dist/archdeck.vsix`. Install: `code --install-extension packages/vscode/dist/archdeck.vsix`. `pnpm --filter archdeck-vscode test:app` tries it in a real VS Code with a temporary profile.
+[Site and editor](https://dj258255.github.io/archdeck/) · [Grammar](https://dj258255.github.io/archdeck/grammar/) · [Source](https://github.com/dj258255/archdeck) · [`archdeck.vsix` of each version](https://github.com/dj258255/archdeck/releases)
+
+From the source, `pnpm --filter archdeck-vscode test` writes `dist/archdeck.vsix`. `pnpm --filter archdeck-vscode test:app` tries it in a real VS Code with a temporary profile.
 
 ## License
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](https://github.com/dj258255/archdeck/blob/main/LICENSE)

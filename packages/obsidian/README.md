@@ -14,7 +14,9 @@ Everything runs in the app; nothing is sent anywhere.
 
 ## Install by hand
 
-`pnpm --filter archdeck-obsidian test` writes `dist/`. Copy its three files to `<vault>/.obsidian/plugins/archdeck/` and turn the plugin on under Settings → Community plugins. `pnpm --filter archdeck-obsidian test:app` tries it in a real Obsidian with a temporary vault.
+Copy `main.js`, `manifest.json` and `styles.css` of a [release](https://github.com/dj258255/archdeck/releases) to `<vault>/.obsidian/plugins/archdeck/` and turn the plugin on under Settings → Community plugins.
+
+From the source, `pnpm --filter archdeck-obsidian test` writes the same files to `dist/`. `pnpm --filter archdeck-obsidian test:app` tries it in a real Obsidian with a temporary vault.
 
 ## License
 

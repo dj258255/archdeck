@@ -5,6 +5,16 @@
   "version": "0.1.0",
   "publisher": "archdeck",
   "license": "Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dj258255/archdeck.git",
+    "directory": "packages/vscode"
+  },
+  "homepage": "https://dj258255.github.io/archdeck/",
+  "bugs": {
+    "url": "https://github.com/dj258255/archdeck/issues"
+  },
   "engines": {
     "vscode": "^1.90.0",
     "node": ">=20"

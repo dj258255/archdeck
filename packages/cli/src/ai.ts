@@ -8,7 +8,8 @@ import { AI_GUIDE, type BuildResult, buildDeck, type DeckFiles, type Diagnostic,
 import { logoWords } from 'archdeck-core/packs/logo';
 import { lucideWords } from 'archdeck-core/packs/lucide';
 import { tablerWords } from 'archdeck-core/packs/tabler';
-import { readDeck, readText } from './files.js';
+import { readDeck, readText, withPretendard } from './files.js';
+import { checkMarkdown, dgBlocks, findBlock, isMarkdown, writeInPlace } from './markdown.js';
 import { run as renderRun } from './render.js';
 import './packs.js';
 
@@ -41,12 +42,13 @@ function deckOf(file: string): string | undefined {
   return undefined;
 }
 
-/** A folder, or one .dg file. A file inside a deck is judged with its neighbours (links, ids used twice): all of its own
+/** A folder, one .dg file, or the ```dg blocks of a Markdown file. A file inside a deck is judged with its neighbours (links, ids used twice): all of its own
  *  problems, and the errors of the other files. */
-export function checkPath(path: string): BuildResult {
+export function checkPath(path: string): Pick<BuildResult, 'diagnostics' | 'metrics'> {
   const at = resolve(path);
   if (!existsSync(at)) throw new Error(`no such file or folder: ${at}`);
   if (statSync(at).isDirectory()) return buildDeck(readDeck(at));
+  if (isMarkdown(at)) return checkMarkdown(readText(at), basename(at));
   const deck = deckOf(at);
   if (!deck) return checkText(readText(at), basename(at));
   const own = relative(deck, at).split('\\').join('/').normalize('NFC');
@@ -59,7 +61,7 @@ export function checkPath(path: string): BuildResult {
 export function hook(input: string): number {
   let file: unknown;
   try { file = JSON.parse(input).tool_input?.file_path; } catch { console.error('archdeck hook reads the JSON of a PostToolUse hook on stdin'); return 1; }
-  if (typeof file !== 'string' || !/\.dg$/i.test(file) || !existsSync(file)) return 0;
+  if (typeof file !== 'string' || !(/\.dg$/i.test(file) || isMarkdown(file)) || !existsSync(file)) return 0;
   const { diagnostics: ds } = checkPath(file);
   if (!ds.length) return 0;
   const more = ds.length - 20;
@@ -84,8 +86,9 @@ const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const str = (description: string, more: object = {}) => ({ type: 'string', description, ...more });
 const TOOLS = [
   { name: 'guide', description: 'The archdeck diagram grammar on one page. Read it before writing a diagram.', inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true } },
-  { name: 'check', description: 'Checks a diagram and returns {ok, diagnostics with line numbers, figures with line crossings}. Give path for files on disk, source for text. Fix and repeat until diagnostics is empty.', inputSchema: { type: 'object', properties: { path: str('A .dg file, or a folder with diagrams/'), source: str('The .dg text') } }, annotations: { readOnlyHint: true } },
-  { name: 'render', description: 'Draws a diagram. Without output it returns a PNG image to look at (needs Chrome, Edge or Chromium). With output it writes that file.', inputSchema: { type: 'object', properties: { path: str('A .dg file'), source: str('The .dg text'), output: str('File to write: .svg .png .pdf .drawio .excalidraw .mmd .d2 .puml. An existing file is replaced'), fig: str('Figure or view id, default the first'), style: str('Look when the figure names none', { enum: [...FIG_STYLES] }) } }, annotations: { readOnlyHint: false } },
+  { name: 'check', description: 'Checks a diagram and returns {ok, diagnostics with line numbers, figures with line crossings}. Give path for files on disk, source for text. Fix and repeat until diagnostics is empty.', inputSchema: { type: 'object', properties: { path: str('A .dg file, a folder with diagrams/, or a .md file with ```dg blocks'), source: str('The .dg text') } }, annotations: { readOnlyHint: true } },
+  { name: 'render', description: 'Draws a diagram. Without output it returns a PNG image to look at (needs Chrome, Edge or Chromium). With output it writes that file.', inputSchema: { type: 'object', properties: { path: str('A .dg file, or a .md file with ```dg blocks'), source: str('The .dg text'), output: str('File to write: .svg .png .pdf .drawio .excalidraw .mmd .d2 .puml. An existing file is replaced'), fig: str('Figure or view id, default the first'), style: str('Look when the figure names none', { enum: [...FIG_STYLES] }) } }, annotations: { readOnlyHint: false } },
+  { name: 'markdown', description: 'Updates the pictures of a Markdown file (a README, docs): draws every ```dg block to an SVG file and puts the image above the block, in the same file. The block stays, folded. Call it after editing a ```dg block; only what differs is written. Returns the files written.', inputSchema: { type: 'object', properties: { path: str('A .md file') }, required: ['path'] }, annotations: { readOnlyHint: false, idempotentHint: true } },
   { name: 'icons', description: 'Finds icon names for icon=. An empty word lists the built-in ones.', inputSchema: { type: 'object', properties: { word: str('English word, for example database') }, required: ['word'] }, annotations: { readOnlyHint: true } },
 ];
 type Content = { type: 'text'; text: string } | { type: 'image'; data: string; mimeType: string };
@@ -95,12 +98,25 @@ const text = (t: string, isError = false): ToolResult => ({ content: [{ type: 't
 async function call(name: string, a: Record<string, unknown>): Promise<ToolResult | null> {
   if (name === 'guide') return text(AI_GUIDE);
   if (name === 'icons') { const l = findIcons(String(a.word ?? '')); return text(l.length ? l.join('\n') : 'no icon found; try another word or a built-in icon'); }
-  if (name !== 'check' && name !== 'render') return null;
+  if (name !== 'check' && name !== 'render' && name !== 'markdown') return null;
   const path = typeof a.path === 'string' && a.path ? a.path : undefined;
+  if (name === 'markdown') {
+    if (path === undefined || !isMarkdown(path) || !existsSync(path)) return text(`path must be an existing .md file: ${path}`, true);
+    const notes: string[] = [], r = writeInPlace(resolve(path), { font: withPretendard, log: (m) => { notes.push(m); } });
+    if (!r.blocks) return text(`no \`\`\`dg blocks in ${path}`, true);
+    return text([...notes, ...(r.ok ? (r.changed.length ? r.changed : ['nothing to change']) : [])].join('\n'), !r.ok);
+  }
   if (path === undefined && typeof a.source !== 'string') return text('give path (a .dg file) or source (the .dg text)', true);
   if (name === 'check') return text(JSON.stringify(checkResult(path === undefined ? checkText(a.source as string) : checkPath(path)), null, 1));
-  if (path !== undefined && (!/\.dg$/i.test(path) || !existsSync(path))) return text(`path must be an existing .dg file: ${path}`, true);
-  const from = path ?? '-', src = path === undefined ? (a.source as string) : undefined;
+  if (path !== undefined && (!(/\.dg$/i.test(path) || isMarkdown(path)) || !existsSync(path))) return text(`path must be an existing .dg or .md file: ${path}`, true);
+  let from = path ?? '-', src = path === undefined ? (a.source as string) : undefined;
+  if (path !== undefined && isMarkdown(path)) {
+    const md = readText(path), bad = checkMarkdown(md, basename(path)).diagnostics.filter((d) => d.severity === 'error');
+    if (bad.length) return text(bad.map((d) => `error ${d.file}:${d.line}: ${d.message}`).join('\n'), true);
+    const b = findBlock(md, typeof a.fig === 'string' ? a.fig : undefined);
+    if (!b) return text(dgBlocks(md).length ? `no figure or view ${a.fig} in ${path}` : `no \`\`\`dg blocks in ${path}`, true);
+    from = '-'; src = b.text; a = { ...a, fig: b.fig };
+  }
   const log: string[] = [];
   const o = { fig: typeof a.fig === 'string' ? a.fig : undefined, style: typeof a.style === 'string' ? a.style : undefined, log: (m: string) => { log.push(m); } };
   if (typeof a.output === 'string' && a.output) {
@@ -131,7 +147,7 @@ export async function answer(m: Rpc, version: string): Promise<object | null> {
     return ok({
       protocolVersion: VERSIONS.includes(String(p.protocolVersion)) ? p.protocolVersion : VERSIONS[0],
       capabilities: { tools: {} }, serverInfo: { name: 'archdeck', version },
-      instructions: 'Architecture diagrams as text. Call guide once, edit the .dg file, call check with its path until diagnostics is empty, then render to look at it.',
+      instructions: 'Architecture diagrams as text. Call guide once, edit the .dg file or the ```dg block of a .md file, call check with its path until diagnostics is empty, then render to look at it. After a ```dg block changed, call markdown to update its picture in the .md file.',
     });
   }
   if (m.method === 'ping') return ok({});

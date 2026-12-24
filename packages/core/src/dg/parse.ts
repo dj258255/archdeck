@@ -205,6 +205,8 @@ export function parse(text: string, fname = '?'): DgSpec {
     nodes: new Map(), edges: [], legend: { lines: [], st: [] }, space: { ...SPACE_DEFAULT },
   };
   const err = (no: number, msg: string): never => { throw new DgError(`${fname}:${no}: ${msg}`, fname, no); };
+  // figure and view ids become file names (export, md): nothing that leads to another folder
+  const fileId = (no: number, id: string) => { if (/[/\\:*?"<>|]/.test(id)) err(no, `id ${id}: use letters, digits, _ and -`); return id; };
   const lines = text.split(/\r?\n/);
   const indent = (l: string) => (l.match(/^\s*/) as RegExpMatchArray)[0].length;
   let table: { n: DgNode; at: number } | null = null; // the table whose indented column lines are being read
@@ -231,7 +233,7 @@ export function parse(text: string, fname = '?'): DgSpec {
     if (kw === 'fig') {
       if (!words.length) err(no, 'fig needs an id');
       if (S.id !== null) err(no, `a second figure ${words[0]} in one file: give it its own .dg file`);
-      S.id = words[0];
+      S.id = fileId(no, words[0]);
       S.title = strs.length ? strs[0] : '';
       S.pz = words.includes('pz');
       if (words.includes('build')) S.unused = ['build'];
@@ -268,7 +270,7 @@ export function parse(text: string, fname = '?'): DgSpec {
       S.regions.push({ id: words[0], cols: kv.cols, rows: kv.rows, members: mem ?? [] });
     } else if (kw === 'view') {
       if (!words.length || !mem?.length) err(no, 'view needs an id and members after ":" (box ids, @zone, *, -id)');
-      S.views.push({ id: words[0], title: strs[0] ?? '', members: mem!, _line: no });
+      S.views.push({ id: fileId(no, words[0]), title: strs[0] ?? '', members: mem!, _line: no });
     } else if (kw === 'legend') {
       if (words[0] === 'line') S.legend.lines.push([words[1], strs[0]]);
       else if (words[0] === 'st') S.legend.st.push([words[1], strs[0]]);

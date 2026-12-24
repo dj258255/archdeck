@@ -1,6 +1,6 @@
 // archdeck init: puts diagrams as code into an existing project and connects AI assistants to them, so an assistant that
 // changes the system also changes its picture. A deck folder, a short section in AGENTS.md (Codex, Cursor and others read
-// it), the MCP server in .mcp.json, and for Claude Code a skill and a hook that checks every edited .dg file.
+// it), the MCP server in .mcp.json, and for Claude Code a skill and a hook that checks every edited .dg file and ```dg block.
 // Nothing that is already there is overwritten; running it again only adds what is missing.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -10,7 +10,7 @@ const MARK = ['<!-- archdeck:start -->', '<!-- archdeck:end -->'] as const;
 
 const skill = (dir: string, cmd: string) => `---
 name: archdeck
-description: Reads and updates this project's architecture diagrams and ERD, kept as .dg text in ${dir}. Use when asked for an architecture diagram, system diagram, data flow or ERD (구성도, 아키텍처 그림, ERD), and after changes that add, remove or reconnect a service, database, queue, external API or table.
+description: Reads and updates this project's architecture diagrams and ERD, kept as .dg text in ${dir}. Also draws \`\`\`dg blocks in Markdown files such as a README. Use when asked for an architecture diagram, a diagram in a README, system diagram, data flow or ERD (구성도, 아키텍처 그림, ERD), and after changes that add, remove or reconnect a service, database, queue, external API or table.
 ---
 
 # Diagrams as code
@@ -28,6 +28,7 @@ The diagrams of this project are the \`.dg\` files in \`${dir}/diagrams/\`. Plac
 - A box opens a detail with \`view=<figure id>\`; put the detail in its own file. \`${cmd} tree ${dir}\` shows which figure opens which and where each file is; look there first when there are many.
 - Files may lie in folders under \`${dir}/diagrams/\`, best one per area of the system. Links go by figure id, so moving a file breaks nothing.
 - New id for a figure: \`${cmd} rename <old> <new> ${dir}\`. It changes the links too; do not do it by hand.
+- A diagram inside a README or another Markdown file: write a \`\`\`dg block there, check it with \`${cmd} check <file>.md --json\`, then \`${cmd} md <file>.md --write\` puts the picture above the block. Edit the block, never the image line or the SVG file, and run the command again after each edit.
 - For people: \`${cmd} serve ${dir}\` (live preview), \`${cmd} export ${dir} --format pdf\` (overview and details in one file).
 `;
 
@@ -36,6 +37,7 @@ const agents = (dir: string, cmd: string) => `${MARK[0]}
 
 Diagrams are code: the \`.dg\` files under \`${dir}/diagrams/\` (overview: \`${cmd} tree ${dir}\`). When a change adds, removes or reconnects a service, store, queue, external API or table, update the matching lines in the same change.
 Grammar: \`${cmd} guide\`. Check until there are no diagnostics: \`${cmd} check ${dir} --json\`.
+A \`\`\`dg block in a Markdown file: after an edit run \`${cmd} md <file>.md --write\`, which updates its picture.
 ${MARK[1]}
 `;
 
@@ -60,9 +62,11 @@ function addHook(j: Json, cmd: string): boolean {
   if (!isObj(all)) throw new Error('hooks is not an object');
   const list = (all.PostToolUse ??= []);
   if (!Array.isArray(list)) throw new Error('hooks.PostToolUse is not a list');
-  const there = list.flatMap((g: { hooks?: { command?: string }[] }) => g?.hooks ?? []).some((h) => h?.command === `${cmd} hook` || /archdeck.* hook$/.test(h?.command ?? ''));
-  if (there) return false;
-  list.push({ matcher: 'Edit|Write', hooks: ['Edit', 'Write'].map((t) => ({ type: 'command', if: `${t}(**/*.dg)`, command: `${cmd} hook`, timeout: 60 })) });
+  const there = list.flatMap((g: { hooks?: { command?: string; if?: string }[] }) => g?.hooks ?? []).filter((h) => h?.command === `${cmd} hook` || /archdeck.* hook$/.test(h?.command ?? ''));
+  if (there.some((h) => !h.if)) return false; // runs for every file already
+  const need = ['dg', 'md'].flatMap((x) => ['Edit', 'Write'].map((t) => `${t}(**/*.${x})`)).filter((w) => !there.some((h) => h.if === w));
+  if (!need.length) return false;
+  list.push({ matcher: 'Edit|Write', hooks: need.map((w) => ({ type: 'command', if: w, command: `${cmd} hook`, timeout: 60 })) });
   return true;
 }
 

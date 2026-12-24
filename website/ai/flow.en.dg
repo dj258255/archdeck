@@ -1,0 +1,9 @@
+fig flow "How an AI tool edits a diagram" box=row legend=none
+node ai   "Claude Code" "edits code and diagram" icon=agent
+node dg   ".dg file, README" "the diagram as text" icon=file
+node hook "Hook" "checks every edit" icon=quality
+node pic  "Picture" "SVG, PNG, PDF" icon=screen
+ai -> dg "edit" k=sync
+dg -> hook "runs by itself" k=evt
+hook -> ai "bad line numbers" k=dlq
+dg -> pic "draw"

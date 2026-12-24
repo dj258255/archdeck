@@ -31,6 +31,7 @@ const RULES: Rule[] = [
   [/^unknown edge key (\S+)$/, (m) => `선에 없는 키 ${m[1]}=`],
   [/^unknown line: (.*)$/, (m) => `읽을 수 없는 줄: ${m[1]}`],
   [/^unknown zone (\S+)$/, (m) => `없는 영역 ${m[1]}`],
+  [/^id (.+): use letters, digits, _ and -$/, (m) => `id ${m[1]}: 글자, 숫자, _, -만 사용`],
   [/^unknown node (\S+)$/, (m) => `없는 상자 ${m[1]}. node 줄 먼저 필요`],
   [/^unknown edge (\S+)$/, (m) => `없는 선 ${m[1]}`],
   [/^zone (\S+) has unknown nodes (.+)$/, (m) => `영역 ${m[1]}에 없는 상자: ${m[2]}`],

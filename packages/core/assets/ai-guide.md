@@ -107,8 +107,9 @@ The reader opens a detail inside the figure around it, so both must make sense t
 - Command line: `archdeck check <file.dg | folder> --json` prints `{ok, diagnostics: [{severity, file, line, message}], figures}`. Fix every entry and run it again until `diagnostics` is empty (`line` is missing when a problem belongs to the whole figure; `ok` is true only without any entry; exit code 1 means errors, warnings alone exit 0).
 - `figures.<id>`: `edgesThroughBoxes` and `labelsOnLines` should be 0, `crossings` at most about one per five lines. Otherwise reorder the boxes, split the figure, or set `cols` and `rows`.
 - `archdeck icons <word>` finds icon names. `archdeck render -i a.dg -o a.png` draws the picture.
-- MCP: `archdeck mcp` serves the tools guide, check, render and icons over stdio. `check` and `render` take the `path` of a file, or its text as `source`.
-- Claude Code: `archdeck init` adds a hook that checks each edited `.dg` file and hands back the problems.
+- A ```dg block in a README or another Markdown file: `archdeck check <file.md> --json`, then `archdeck md <file.md> --write` puts its picture above the block, in the same file. Edit the block, not the image, and run it again.
+- MCP: `archdeck mcp` serves the tools guide, check, render, markdown and icons over stdio. `check` and `render` take the `path` of a file, or its text as `source`.
+- Claude Code: `archdeck init` adds a hook that checks each edited `.dg` file and ```dg block and hands back the problems.
 
 ## Changing an existing diagram
 

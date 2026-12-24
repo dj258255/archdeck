@@ -1,0 +1,92 @@
+# A tag such as 0.1.0 makes a GitHub release with the VS Code and Obsidian files. The registries follow when their
+# secrets exist: NPM_TOKEN (npm), VSCE_PAT (VS Code Marketplace), OVSX_PAT (Open VSX). Building and testing sees no
+# secret, and each publishing job only its own.
+name: release
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The tag is the version of every package
+        run: |
+          for f in packages/{core,cli,vscode,obsidian}/package.json packages/obsidian/manifest.json; do
+            v=$(node -p "require('./$f').version")
+            [ "$v" = "$GITHUB_REF_NAME" ] || { echo "$f has version $v, the tag is $GITHUB_REF_NAME"; exit 1; }
+          done
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm test
+      - run: pnpm pack:test
+      - name: Collect the files
+        run: |
+          mkdir -p out/npm out/release
+          for p in core cli; do (cd packages/$p && pnpm pack --pack-destination "$GITHUB_WORKSPACE/out/npm"); done
+          cp packages/vscode/dist/archdeck.vsix packages/obsidian/dist/{main.js,manifest.json,styles.css} out/release/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: out
+          path: out
+          if-no-files-found: error
+  github:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes release/*
+  npm:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: out
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          [ -n "$NODE_AUTH_TOKEN" ] || { echo "No NPM_TOKEN: skipped"; exit 0; }
+          npm publish ./npm/archdeck-core-"$GITHUB_REF_NAME".tgz --access public
+          npm publish ./npm/archdeck-"$GITHUB_REF_NAME".tgz --access public
+  vscode:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: out
+      - env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          [ -n "$VSCE_PAT" ] || { echo "No VSCE_PAT: skipped"; exit 0; }
+          npx --yes @vscode/vsce@4.1.1 publish --packagePath release/archdeck.vsix
+  openvsx:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: out
+      - env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          [ -n "$OVSX_PAT" ] || { echo "No OVSX_PAT: skipped"; exit 0; }
+          npx --yes ovsx@1.5.0 publish release/archdeck.vsix

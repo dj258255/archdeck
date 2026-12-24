@@ -65,7 +65,7 @@ describe('for AI assistants', () => {
     ]);
     assert.equal(r[1].result.protocolVersion, '2025-06-18');
     assert.equal(r[10].result.protocolVersion, '2025-11-25');
-    assert.deepEqual(r[2].result.tools.map((t) => t.name), ['guide', 'check', 'render', 'icons']);
+    assert.deepEqual(r[2].result.tools.map((t) => t.name), ['guide', 'check', 'render', 'markdown', 'icons']);
     assert.equal(JSON.parse(r[3].result.content[0].text).ok, true);
     assert.equal(r[4].result.isError, true);
     assert.equal(r[5].error.code, -32602);
@@ -88,7 +88,7 @@ describe('for AI assistants', () => {
     const set = read('.claude/settings.json');
     assert.equal(set.model, 'opus');
     assert.deepEqual(set.hooks.PostToolUse.map((g: { matcher: string }) => g.matcher), ['Bash', 'Edit|Write']);
-    assert.deepEqual(set.hooks.PostToolUse[1].hooks.map((h: { if: string; command: string }) => [h.if, h.command]), [['Edit(**/*.dg)', `${cmd} hook`], ['Write(**/*.dg)', `${cmd} hook`]]);
+    assert.deepEqual(set.hooks.PostToolUse[1].hooks.map((h: { if: string; command: string }) => [h.if, h.command]), ['Edit(**/*.dg)', 'Write(**/*.dg)', 'Edit(**/*.md)', 'Write(**/*.md)'].map((w) => [w, `${cmd} hook`]));
     const again = run(['init', at, '--command', cmd]).stdout;
     assert.doesNotMatch(again, /created|updated|skipped/);
     // the command written to the file runs as it is, in a shell
@@ -113,6 +113,33 @@ describe('for AI assistants', () => {
     assert.match(r[3].result.content[0].text, /no such file/);
     assert.match(readFileSync(join(tmp, 'shop.svg'), 'utf8'), /<svg /);
     assert.equal(r[5].result.isError, true);
+  });
+  it('init adds the Markdown hooks to a project connected before they existed', () => {
+    const at = mkdtempSync(join(tmpdir(), 'archdeck-old-')), f = join(at, '.claude/settings.json');
+    mkdirSync(join(at, '.claude'));
+    const old = ['Edit', 'Write'].map((t) => ({ type: 'command', if: `${t}(**/*.dg)`, command: 'npx archdeck hook' }));
+    writeFileSync(f, JSON.stringify({ hooks: { PostToolUse: [{ matcher: 'Edit|Write', hooks: old }] } }));
+    run(['init', at]);
+    const all = JSON.parse(readFileSync(f, 'utf8')).hooks.PostToolUse.flatMap((g: { hooks: { if: string }[] }) => g.hooks.map((h) => h.if));
+    assert.deepEqual(all, ['Edit(**/*.dg)', 'Write(**/*.dg)', 'Edit(**/*.md)', 'Write(**/*.md)']);
+  });
+  it('Markdown: check, hook and mcp judge the ```dg blocks with the lines of the .md', async () => {
+    const good = join(tmp, 'good.md'), bad = join(tmp, 'bad.md'), none = join(tmp, 'none.md');
+    writeFileSync(good, `# T\n\n\`\`\`dg\n${GOOD}\`\`\`\n`);
+    writeFileSync(bad, `# T\n\n\`\`\`dg\n${GOOD}x -> nosuch\n\`\`\`\n`);
+    writeFileSync(none, '# T\n');
+    assert.deepEqual(JSON.parse(run(['check', bad, '--json']).stdout).diagnostics, [{ file: 'bad.md', line: 8, message: 'unknown node nosuch', severity: 'error' }]);
+    assert.equal(run(['check', good]).status, 0);
+    const hook = (file: string) => run(['hook'], JSON.stringify({ tool_input: { file_path: file } }));
+    assert.deepEqual([good, bad, none].map((f) => hook(f).status), [0, 2, 0]);
+    assert.match(hook(bad).stderr, /error bad\.md:8: unknown node nosuch/);
+    const r = await talk([call(1, 'check', { path: good }), call(2, 'render', { path: good, output: join(tmp, 'md.svg') }), call(3, 'render', { path: bad, output: join(tmp, 'no.svg') }), call(4, 'render', { path: none, output: join(tmp, 'no.svg') }), call(5, 'markdown', { path: bad }), call(6, 'markdown', { path: none })]);
+    assert.equal(JSON.parse(r[1].result.content[0].text).ok, true);
+    assert.match(readFileSync(join(tmp, 'md.svg'), 'utf8'), /<svg /);
+    assert.match(r[3].result.content[0].text, /bad\.md:8/);
+    assert.deepEqual([3, 4, 5, 6].map((k) => r[k].result.isError), [true, true, true, true]);
+    assert.match((await talk([call(1, 'markdown', { path: good })]))[1].result.content[0].text, /good-diagrams/);
+    assert.equal((await talk([call(1, 'markdown', { path: good })]))[1].result.content[0].text, 'nothing to change');
   });
   it('mcp render returns a PNG to look at', { skip: noBrowser }, async () => {
     const c = (await talk([call(1, 'render', { source: GOOD })]))[1].result.content;

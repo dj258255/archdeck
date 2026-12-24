@@ -163,6 +163,48 @@ describe('local Markdown and moving decks between the web editor and folders', (
     assert.equal(existsSync(join(d, 'bad.out.md')), false);
     assert.equal(run('md', join(d, 'bad.md'), '--out', join(d, 'bad.md')).status, 2);
   });
+  it('md --write: the picture goes above the block, which stays; a second run changes nothing', () => {
+    const d = tmp(), f = join(d, 'README.md');
+    const block = '```dg\nfig a "Alpha"\nnode p "P"\n```', shown = '````md\n```dg\nfig z "Only shown"\n```\n````';
+    writeFileSync(f, `# Doc\r\n\r\n${block}\n\n${shown}\n\nend\n`.replace(/\r?\n/g, '\r\n'));
+    assert.equal(run('md', f, '--check').status, 1);
+    assert.equal(existsSync(join(d, 'README-diagrams')), false, '--check writes nothing');
+    assert.equal(run('md', f, '--write').status, 0);
+    const first = readFileSync(f, 'utf8');
+    assert.equal(first.replace(/\r\n/g, '\n'), `# Doc\n\n<!-- archdeck:figure -->\n![Alpha](README-diagrams/a.svg)\n\n<details><summary>dg</summary>\n\n${block}\n\n</details>\n<!-- /archdeck:figure -->\n\n${shown}\n\nend\n`);
+    assert.doesNotMatch(first, /[^\r]\n/, 'line ends are kept');
+    assert.deepEqual([run('md', f, '--write').stdout, run('md', f, '--check').status, readFileSync(f, 'utf8')], ['', 0, first]);
+    // an edited block: new picture and link; words written by hand around it stay
+    writeFileSync(f, first.replace('fig a "Alpha"', 'fig b "Beta"').replace('<summary>dg<', '<summary>Source<'));
+    assert.equal(run('md', d, '--write').status, 0);
+    const second = readFileSync(f, 'utf8');
+    assert.match(second, /!\[Beta\]\(README-diagrams\/b\.svg\)/);
+    assert.match(second, /<summary>Source</);
+    assert.equal(second.split('<!-- archdeck:figure -->').length, 2);
+  });
+  it('md --write: an error or an open block leaves the file alone', () => {
+    const d = tmp();
+    for (const [n, t] of [['err', '```dg\nfig a "A"\nx -> y\n```\n'], ['open', '```dg\nfig a "A"\nnode x "X"\n\ntext\n']]) {
+      const f = join(d, `${n}.md`);
+      writeFileSync(f, t);
+      const r = run('md', f, '--write');
+      assert.deepEqual([r.status, readFileSync(f, 'utf8'), existsSync(join(d, `${n}-diagrams`))], [1, t, false]);
+      assert.match(r.stderr, new RegExp(`error .*${n}\\.md:`));
+    }
+  });
+  it('an id cannot lead out of the output folder', () => {
+    const d = tmp(), deck = join(d, 'in', 'deck');
+    mkdirSync(join(deck, 'diagrams'), { recursive: true });
+    for (const t of ['fig ../../evil "E"\nnode x "X"\n', 'fig a "A"\nnode x "X"\nview ..\\..\\evil "E" : x\n']) {
+      writeFileSync(join(deck, 'r.md'), '```dg\n' + t + '```\n');
+      writeFileSync(join(deck, 'diagrams', 'a.dg'), t);
+      const md = run('md', join(deck, 'r.md'), '--write');
+      assert.equal(md.status, 1);
+      assert.match(md.stderr, /r\.md:\d+: id .*evil: use letters/);
+      run('export', deck, '--format', 'svg');
+      assert.deepEqual(readdirSync(d, { recursive: true }).map(String).filter((f) => f.includes('evil')), []);
+    }
+  });
   it('pack makes the web editor bundle; unpack restores it, and also reads a share link', async () => {
     const d = tmp();
     const deck = join(d, 'deck');

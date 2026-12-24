@@ -2,7 +2,7 @@
 
 Architecture diagrams and ERDs as code. Write boxes and lines in a small text grammar; placement and line routing are automatic. Output: SVG, PNG, PDF, draw.io, Excalidraw, or one HTML page where a box opens its own detail.
 
-[Try it in the browser](https://dj258255.github.io/archdeck/) · [한국어](README.ko.md)
+[Try it in the browser](https://dj258255.github.io/archdeck/) · [AI tools](https://dj258255.github.io/archdeck/ai/) · [한국어](README.ko.md)
 
 ![An online shop drawn from a .dg file](docs/images/online-shop.en.png)
 
@@ -46,13 +46,58 @@ node <this repository>/packages/cli/dist/cli.js init <project> --command "node <
 
 Creates `docs/architecture/` with a first diagram, a section in `AGENTS.md`, the MCP server in `.mcp.json`, and a skill and hook for Claude Code. Files that exist are kept or only added to.
 
+## In a README
+
+Write a ` ```dg ` block in a Markdown file and run `archdeck md README.md --write`. The picture goes above the block, in the same file; the block stays, folded. This one is made that way:
+
+<!-- archdeck:figure -->
+![From text to picture](README-diagrams/readme.svg)
+
+<details><summary>dg</summary>
+
+```dg
+fig readme "From text to picture" box=row legend=none
+node md  "README.md" "a dg block" icon=file
+node act "GitHub Action" "on every push" icon=pipeline
+node pic "Picture" "SVG in the README" icon=screen
+md -> act "push" k=evt
+act -> pic "draw"
+```
+
+</details>
+<!-- /archdeck:figure -->
+
+After an edit run it again, or let GitHub do it on every push:
+
+```yaml
+# .github/workflows/diagrams.yml
+name: diagrams
+on:
+  push:
+    branches: [main]
+    paths: ['**.md']
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dj258255/archdeck@main
+        with:
+          files: README.md docs
+```
+
+`commit: false` only checks, for pull requests: the job fails when a picture is out of date. On a web page `archdeck.min.js` draws the blocks by itself.
+
 ## With AI coding tools
 
 | Way | What it does |
 |---|---|
-| `archdeck mcp` | MCP server (stdio): `guide`, `check`, `render`, `icons` |
-| `archdeck hook` | Claude Code hook: checks the `.dg` file just edited and hands back the problems with line numbers |
+| `archdeck mcp` | MCP server (stdio): `guide`, `check`, `render`, `markdown`, `icons` |
+| `archdeck hook` | Claude Code hook: checks the `.dg` file or ` ```dg ` block just edited and hands back the problems with line numbers |
 | `archdeck guide` | The whole grammar on one page, for a rules file |
+| Skill | `init` adds it: Claude Code draws and updates diagrams by its steps |
 | `archdeck check <folder> --json` | Problems as JSON, for scripts and CI |
 
 ## Grammar
@@ -114,6 +159,8 @@ web -> db "SQL"</pre>
 ```
 
 ## Development
+
+The tests need Node 24. `website/` holds the AI tools page of the site and the script that adds it.
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test

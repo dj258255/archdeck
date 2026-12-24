@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>AI 연결 | 아키덱</title>
+<meta name="description" content="MCP, 스킬, 훅으로 Claude Code 등 AI 도구가 아키텍처 그림을 직접 고치고 검사. README의 dg 블록은 push할 때 그림으로 갱신.">
+<link rel="icon" href="/archdeck/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/archdeck/fonts/fonts.css">
+<style>
+/* the colours and sizes of the rest of the site */
+:root{--ink:#1d1d1f;--sub:#6a6a70;--rule:#dcdce0;--bg:#fff;--ground:#f5f5f7;--fill:#ededf0;--press:#e0e0e5;--acc:#1c6fc4;--acc-fill:#1c6fc4;color-scheme:light;--sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"ArchDeck Code",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#f1f1f3;--sub:#a5a5ad;--rule:#38383d;--bg:#1a1a1c;--ground:#222225;--fill:#2f2f33;--press:#3b3b40;--acc:#74b3f0}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--sans);word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--acc);text-underline-offset:3px;text-decoration-thickness:1px}
+code,pre{font-family:var(--mono)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 60%,transparent);outline-offset:2px;border-radius:6px}
+button,.btn{font:inherit;color:var(--ink);background:var(--fill);border:0;border-radius:8px;cursor:pointer}
+button:hover,.btn:hover{background:var(--press)}
+.site-h{display:flex;align-items:center;gap:30px;min-height:52px;padding:0 max(24px,50vw - 600px);font-size:15px}
+.brand{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:17px;font-weight:700;letter-spacing:-.02em;text-decoration:none}
+.site-h nav{flex:1;display:flex;gap:24px}
+.site-h nav a{color:var(--sub);padding:6px 0;text-decoration:none;white-space:nowrap}
+.site-h nav a:hover,.site-h nav [aria-current]{color:var(--ink)}
+.site-h nav [aria-current]{font-weight:600}
+.lang{background:none!important;color:var(--sub);padding:0;min-height:32px;font-size:14px}
+main{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:72px 24px 112px;font-size:17px;line-height:1.65}
+h1{margin:0 0 20px;font-size:clamp(34px,4.6vw,56px);line-height:1.16;letter-spacing:-.04em}
+h2{margin:0 0 14px;font-size:clamp(25px,2.6vw,34px);line-height:1.25;letter-spacing:-.03em}
+h3{margin:32px 0 10px;font-size:18px}
+.lead{margin:0 0 28px;color:var(--sub);font-size:clamp(17px,1.7vw,21px);max-width:38em}
+section{margin-top:96px}
+section>p{max-width:46em}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:10px;font-weight:600;text-decoration:none}
+.btn.primary{background:var(--acc-fill);color:#fff}
+.btn.primary:hover{background:color-mix(in srgb,var(--acc-fill) 88%,#000)}
+.pic{margin:48px 0 0;padding:24px;background:#fff;border:1px solid var(--rule);border-radius:14px;overflow-x:auto}
+.pic img{display:block;width:100%;min-width:640px;max-width:1000px;height:auto;margin:0 auto}
+dl{margin:0;border-bottom:1px solid var(--rule)}
+dl>div{display:grid;grid-template-columns:11em minmax(0,1fr);gap:0 24px;padding:18px 0;border-top:1px solid var(--rule)}
+dt{font-weight:600}
+dd{margin:0;color:var(--sub);max-width:46em}
+dd code,p code{color:var(--ink);font-size:.9em}
+.code{position:relative;margin:14px 0}
+.code pre{margin:0;padding:18px 20px;background:var(--ground);border-radius:12px;font-size:14px;line-height:1.7;overflow-x:auto}
+.code button{position:absolute;top:10px;right:10px;padding:5px 11px;font-size:13px}
+.note{color:var(--sub);font-size:15px}
+.site-f{display:flex;flex-wrap:wrap;gap:8px 24px;padding:22px max(24px,50vw - 600px) 28px;background:var(--ground);font-size:13px}
+.site-f a{color:var(--sub);text-decoration:none}
+.site-f a:hover{color:var(--ink);text-decoration:underline}
+html[lang=ko] [data-l=en],html[lang=en] [data-l=ko]{display:none!important}
+@media (max-width:860px){.site-h{gap:16px;padding:0 16px}.site-h nav{gap:14px}main{padding:40px 16px 72px}section{margin-top:72px}dl>div{grid-template-columns:minmax(0,1fr);gap:2px}.code pre{padding-top:48px}}
+@media (max-width:480px){.site-h{gap:12px;padding:0 12px;font-size:14px}.site-h nav{gap:11px}.brand{gap:0;font-size:0}}
+</style>
+<script>
+// the language chosen on the other pages; ?lang= sets it there too
+(function(){var k='arch-deck:lang',l=null,q=new URLSearchParams(location.search).get('lang');try{if(q==='ko'||q==='en')localStorage.setItem(k,q);l=localStorage.getItem(k)}catch(e){l=q}
+if(l!=='ko'&&l!=='en')l=(navigator.language||'').indexOf('ko')===0?'ko':'en';document.documentElement.lang=l})();
+</script>
+</head>
+<body>
+<header class="site-h">
+<a class="brand" href="/archdeck/" aria-label="archdeck"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="8" y="1" width="23" height="23" rx="5.5" fill="#a9cbee"/><rect y="6" width="26" height="26" rx="6.5" fill="#1c6fc4"/><path d="M8 14h10v9" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="4.5" y="10.5" width="7" height="7" rx="1.7" fill="#fff"/><rect x="14.5" y="20.5" width="7" height="7" rx="1.7" fill="#fff"/></svg><span data-l="ko">아키덱</span><span data-l="en">archdeck</span></a>
+<nav>
+<a href="/archdeck/editor/"><span data-l="ko">편집기</span><span data-l="en">Editor</span></a>
+<a href="/archdeck/gallery/"><span data-l="ko">갤러리</span><span data-l="en">Gallery</span></a>
+<a href="/archdeck/grammar/"><span data-l="ko">문법</span><span data-l="en">Grammar</span></a>
+<a href="/archdeck/ai/" aria-current="page"><span data-l="ko">AI 연결</span><span data-l="en">AI tools</span></a>
+</nav>
+<button class="lang" id="lang"><span data-l="ko" lang="en">English</span><span data-l="en" lang="ko">한국어</span></button>
+</header>
+<main>
+<h1><span data-l="ko">코드를 고치는 AI가 그림도 같이</span><span data-l="en">Your AI edits the code. And the diagram.</span></h1>
+<p class="lead"><span data-l="ko">MCP, 스킬, 훅을 명령 하나로 연결. 서비스나 테이블이 바뀌면 그림도 고치고, 틀린 줄은 바로 다시 고침.</span><span data-l="en">One command connects MCP, a skill and a hook. When a service or table changes, the diagram changes too, and wrong lines come straight back to be fixed.</span></p>
+<p class="actions"><a class="btn primary" href="#install"><span data-l="ko">설치하기</span><span data-l="en">Install</span></a><a class="btn" href="#readme"><span data-l="ko">README에 그림 넣기</span><span data-l="en">Diagrams in a README</span></a></p>
+<div class="pic"><img data-l="ko" src="flow.ko.svg" alt="AI가 .dg 파일이나 README를 고치면 훅이 검사해 틀린 줄 번호를 AI에게 돌려주고, 파일은 그림이 됨"><img data-l="en" src="flow.en.svg" alt="The AI edits a .dg file or README, the hook checks it and returns the bad line numbers, and the file becomes a picture"></div>
+
+<section id="parts">
+<h2><span data-l="ko">연결되는 것</span><span data-l="en">What gets connected</span></h2>
+<dl>
+<div><dt>MCP</dt><dd><span data-l="ko">도구 다섯 개. 문법 읽기 <code>guide</code>, 검사 <code>check</code>, 그림으로 확인 <code>render</code>, README 그림 갱신 <code>markdown</code>, 아이콘 찾기 <code>icons</code></span><span data-l="en">Five tools: <code>guide</code> reads the grammar, <code>check</code> finds problems, <code>render</code> shows the picture, <code>markdown</code> updates a README, <code>icons</code> finds icon names</span></dd></div>
+<div><dt><span data-l="ko">스킬</span><span data-l="en">Skill</span></dt><dd><span data-l="ko">Claude Code용 작업 순서. “구성도 그려줘”, “결제 서비스 추가했으니 그림도 고쳐줘”에 반응</span><span data-l="en">The steps for Claude Code. It answers to “draw the architecture” or “we added a payment service, update the diagram”</span></dd></div>
+<div><dt><span data-l="ko">훅</span><span data-l="en">Hook</span></dt><dd><span data-l="ko">Claude Code가 <code>.dg</code> 파일이나 md의 <code>dg</code> 블록을 고칠 때마다 자동 검사. 문제는 줄 번호와 함께 전달</span><span data-l="en">Checks every edit by Claude Code to a <code>.dg</code> file or a <code>dg</code> block in Markdown, and hands back the problems with line numbers</span></dd></div>
+<div><dt>AGENTS.md</dt><dd><span data-l="ko">AGENTS.md를 읽는 다른 AI 도구용 규칙. 시스템이 바뀌면 그림도 같은 변경에서 수정</span><span data-l="en">The rule for other tools that read AGENTS.md: a change to the system updates its diagram in the same change</span></dd></div>
+</dl>
+</section>
+
+<section id="install">
+<h2><span data-l="ko">설치</span><span data-l="en">Install</span></h2>
+<p><span data-l="ko">Node 22 이상 필요. npm 등록 전이라 저장소를 받아 사용.</span><span data-l="en">Needs Node 22 or newer. Not on npm yet, so it runs from the repository.</span></p>
+<div class="code"><pre>git clone https://github.com/dj258255/archdeck ~/archdeck
+cd ~/archdeck
+npx pnpm@12.10.1 install
+npx pnpm@12.10.1 build</pre></div>
+<p><span data-l="ko">그림을 넣을 프로젝트 폴더에서 한 번 실행. 있던 파일은 그대로 두고 필요한 부분만 더함.</span><span data-l="en">Then once in your project. Files that exist are kept or only added to.</span></p>
+<div class="code" data-l="ko"><pre>node ~/archdeck/packages/cli/dist/cli.js init . --lang ko --command "node $HOME/archdeck/packages/cli/dist/cli.js"</pre></div>
+<div class="code" data-l="en"><pre>node ~/archdeck/packages/cli/dist/cli.js init . --command "node $HOME/archdeck/packages/cli/dist/cli.js"</pre></div>
+<h3><span data-l="ko">MCP만 따로</span><span data-l="en">Only the MCP server</span></h3>
+<div class="code"><pre>claude mcp add archdeck -- node "$HOME/archdeck/packages/cli/dist/cli.js" mcp</pre></div>
+<p><span data-l="ko">다른 MCP 프로그램의 설정 파일에는 아래처럼. 경로는 절대 경로로.</span><span data-l="en">For the settings file of another MCP client. Use the absolute path.</span></p>
+<div class="code"><pre>{
+  "mcpServers": {
+    "archdeck": {
+      "command": "node",
+      "args": ["/path/to/archdeck/packages/cli/dist/cli.js", "mcp"]
+    }
+  }
+}</pre></div>
+</section>
+
+<section id="readme">
+<h2><span data-l="ko">README에 적으면 그림으로</span><span data-l="en">Write it in the README, get a picture</span></h2>
+<p><span data-l="ko">md 파일에 <code>dg</code> 블록을 적고 push. GitHub Action이 블록 위에 그림을 넣고, 코드는 접어서 남김. 블록을 고치면 그림도 갱신.</span><span data-l="en">Put a <code>dg</code> block in a Markdown file and push. The GitHub Action places the picture above it and keeps the code, folded. Edit the block and the picture follows.</span></p>
+<div class="code" data-l="ko"><pre>```dg
+fig shop "쇼핑몰"
+node web "웹" icon=screen
+node api "주문 API" icon=server
+node db  "DB" icon=storage
+web -> api "HTTPS" k=sync
+api -> db "저장"
+```</pre></div>
+<div class="code" data-l="en"><pre>```dg
+fig shop "Online shop"
+node web "Web" icon=screen
+node api "Order API" icon=server
+node db  "DB" icon=storage
+web -> api "HTTPS" k=sync
+api -> db "write"
+```</pre></div>
+<p><code>.github/workflows/diagrams.yml</code></p>
+<div class="code"><pre>name: diagrams
+on:
+  push:
+    branches: [main]
+    paths: ['**.md']
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dj258255/archdeck@main
+        with:
+          files: README.md docs</pre></div>
+<p><span data-l="ko">내 컴퓨터에서 바로 할 때:</span><span data-l="en">Or on your own machine:</span></p>
+<div class="code"><pre>node ~/archdeck/packages/cli/dist/cli.js md README.md --write</pre></div>
+</section>
+
+<section id="editors">
+<h2><span data-l="ko">편집기와 웹 페이지</span><span data-l="en">Editors and web pages</span></h2>
+<dl>
+<div><dt>VS Code</dt><dd><span data-l="ko"><code>.dg</code> 파일 옆에 그림 표시. 마크다운 미리보기의 <code>dg</code> 블록도 그림. <a href="https://github.com/dj258255/archdeck/tree/main/packages/vscode">설치 방법</a></span><span data-l="en">The picture beside a <code>.dg</code> file, and <code>dg</code> blocks drawn in the Markdown preview. <a href="https://github.com/dj258255/archdeck/tree/main/packages/vscode">How to install</a></span></dd></div>
+<div><dt><span data-l="ko">옵시디언</span><span data-l="en">Obsidian</span></dt><dd><span data-l="ko">노트 안의 <code>dg</code> 블록이 그림으로 보임. <a href="https://github.com/dj258255/archdeck/tree/main/packages/obsidian">설치 방법</a></span><span data-l="en"><code>dg</code> blocks in notes are drawn. <a href="https://github.com/dj258255/archdeck/tree/main/packages/obsidian">How to install</a></span></dd></div>
+<div><dt><span data-l="ko">웹 페이지</span><span data-l="en">Web page</span></dt><dd><span data-l="ko"><code>archdeck.min.js</code>를 넣으면 페이지의 <code>dg</code> 코드 블록을 자동으로 그림</span><span data-l="en">Add <code>archdeck.min.js</code> and the <code>dg</code> code blocks of the page are drawn</span></dd></div>
+<div><dt><span data-l="ko">채팅 AI</span><span data-l="en">Chat AI</span></dt><dd><span data-l="ko">설치 없이 <a href="/archdeck/llms-full.txt">한 장짜리 문법</a>을 붙여 넣고, 받은 코드는 <a href="/archdeck/editor/">편집기</a>에서 열기</span><span data-l="en">Nothing to install: paste <a href="/archdeck/llms-full.txt">the grammar</a> into the chat and open the answer in <a href="/archdeck/editor/">the editor</a></span></dd></div>
+</dl>
+</section>
+</main>
+<footer class="site-f"><a href="/archdeck/privacy/"><span data-l="ko">개인정보처리방침</span><span data-l="en">Privacy</span></a><a href="/archdeck/terms/"><span data-l="ko">이용약관</span><span data-l="en">Terms</span></a><a href="/archdeck/notices/"><span data-l="ko">오픈소스 고지</span><span data-l="en">Open-source notices</span></a><a href="/archdeck/contact/"><span data-l="ko">연락처</span><span data-l="en">Contact</span></a><a href="https://github.com/dj258255/archdeck" target="_blank" rel="noopener">GitHub</a></footer>
+<script>
+(function(){var root=document.documentElement;
+function titles(){document.title=root.lang==='ko'?'AI 연결 | 아키덱':'AI tools | archdeck'}
+titles();
+document.getElementById('lang').onclick=function(){root.lang=root.lang==='ko'?'en':'ko';try{localStorage.setItem('arch-deck:lang',root.lang)}catch(e){}titles()};
+document.querySelectorAll('.code').forEach(function(c){var b=document.createElement('button');b.type='button';b.innerHTML='<span data-l="ko">복사</span><span data-l="en">Copy</span>';
+b.onclick=function(){navigator.clipboard.writeText(c.querySelector('pre').textContent).then(function(){b.innerHTML='<span data-l="ko">복사됨</span><span data-l="en">Copied</span>';setTimeout(function(){b.innerHTML='<span data-l="ko">복사</span><span data-l="en">Copy</span>'},1500)})};c.append(b)})})();
+</script>
+</body>
+</html>

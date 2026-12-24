@@ -3,19 +3,21 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(join(tmpdir(), 'archdeck-pack-'));
-const sh = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+// on Windows pnpm, npm and npx are .cmd files, which only a shell starts
+const win = process.platform === 'win32';
+const sh = (cmd, args, cwd) => execFileSync(cmd, win ? args.map((a) => `"${a}"`) : args, { cwd, encoding: 'utf8', shell: win, stdio: ['ignore', 'pipe', 'pipe'] });
 const ok = (what, v) => { console.log(`${v ? 'ok ' : 'NO '} ${what}`); if (!v) process.exitCode = 1; };
 try {
   const tgz = join(dir, 'tgz'), app = join(dir, 'app');
   mkdirSync(tgz); mkdirSync(app);
   for (const p of ['core', 'cli']) sh('pnpm', ['pack', '--pack-destination', tgz], join(root, 'packages', p));
   const files = readdirSync(tgz).map((f) => join(tgz, f));
-  ok(`two packages (${files.map((f) => f.split('/').pop()).join(', ')})`, files.length === 2);
+  ok(`two packages (${files.map((f) => basename(f)).join(', ')})`, files.length === 2);
   writeFileSync(join(app, 'package.json'), JSON.stringify({ name: 'app', private: true, type: 'module' }));
   writeFileSync(join(app, 'AGENTS.md'), '# Rules\n\nKeep this.\n');
   sh('npm', ['install', '--offline', '--no-audit', '--no-fund', ...files], app);

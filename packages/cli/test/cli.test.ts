@@ -192,6 +192,19 @@ describe('local Markdown and moving decks between the web editor and folders', (
       assert.match(r.stderr, new RegExp(`error .*${n}\\.md:`));
     }
   });
+  it('an id cannot lead out of the output folder', () => {
+    const d = tmp(), deck = join(d, 'in', 'deck');
+    mkdirSync(join(deck, 'diagrams'), { recursive: true });
+    for (const t of ['fig ../../evil "E"\nnode x "X"\n', 'fig a "A"\nnode x "X"\nview ..\\..\\evil "E" : x\n']) {
+      writeFileSync(join(deck, 'r.md'), '```dg\n' + t + '```\n');
+      writeFileSync(join(deck, 'diagrams', 'a.dg'), t);
+      const md = run('md', join(deck, 'r.md'), '--write');
+      assert.equal(md.status, 1);
+      assert.match(md.stderr, /r\.md:\d+: id .*evil: use letters/);
+      run('export', deck, '--format', 'svg');
+      assert.deepEqual(readdirSync(d, { recursive: true }).map(String).filter((f) => f.includes('evil')), []);
+    }
+  });
   it('pack makes the web editor bundle; unpack restores it, and also reads a share link', async () => {
     const d = tmp();
     const deck = join(d, 'deck');

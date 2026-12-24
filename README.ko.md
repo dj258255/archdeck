@@ -27,12 +27,19 @@ order -> db "쓰기"
 
 ## 설치
 
-npm에는 아직 없음. 저장소를 받아 사용(Node 22 이상, pnpm)
+Node 22 이상. 그림을 넣을 프로젝트 폴더에서
 
 ```bash
-pnpm install
-pnpm build
-pnpm archdeck serve examples/online-shop         # 127.0.0.1에서 미리보기, 저장하면 새로고침
+npx archdeck init --lang ko                      # docs/architecture/, AGENTS.md, .mcp.json, Claude Code용 스킬과 훅
+npx archdeck serve docs/architecture             # 127.0.0.1에서 미리보기, 저장하면 새로고침
+npx archdeck md README.md --write                # 마크다운의 dg 블록을 그림으로
+```
+
+이 저장소에서 실행(pnpm)
+
+```bash
+pnpm install && pnpm build
+pnpm archdeck serve examples/online-shop
 pnpm archdeck render -i examples/online-shop/diagrams/shop.dg -o shop.svg
 ```
 
@@ -41,7 +48,7 @@ PNG · PDF는 설치된 Chrome · Edge · Chromium 사용. `--browser-path` 또�
 ## 프로젝트에 붙이기
 
 ```bash
-node <이 저장소>/packages/cli/dist/cli.js init <프로젝트> --lang ko --command "node <이 저장소>/packages/cli/dist/cli.js"
+npx archdeck init --lang ko
 ```
 
 `docs/architecture/`(첫 그림), `AGENTS.md` 한 구역, `.mcp.json`(MCP 서버), Claude Code 스킬과 훅을 만듦. 있는 파일은 그대로 두거나 더하기만 함.

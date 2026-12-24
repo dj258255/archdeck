@@ -27,12 +27,19 @@ order -> db "write"
 
 ## Install
 
-Not on npm yet. From this repository, with Node 22 or newer and pnpm:
+With Node 22 or newer, in your project:
 
 ```bash
-pnpm install
-pnpm build
-pnpm archdeck serve examples/online-shop-en      # live preview on 127.0.0.1
+npx archdeck init                                # docs/architecture/, AGENTS.md, .mcp.json, a skill and a hook for Claude Code
+npx archdeck serve docs/architecture             # live preview on 127.0.0.1
+npx archdeck md README.md --write                # pictures of the dg blocks in a Markdown file
+```
+
+From this repository, with pnpm:
+
+```bash
+pnpm install && pnpm build
+pnpm archdeck serve examples/online-shop-en
 pnpm archdeck render -i examples/online-shop-en/diagrams/shop.dg -o shop.svg
 ```
 
@@ -41,7 +48,7 @@ PNG and PDF use an installed Chrome, Edge or Chromium. `--browser-path` or `CHRO
 ## Add it to a project
 
 ```bash
-node <this repository>/packages/cli/dist/cli.js init <project> --command "node <this repository>/packages/cli/dist/cli.js"
+npx archdeck init
 ```
 
 Creates `docs/architecture/` with a first diagram, a section in `AGENTS.md`, the MCP server in `.mcp.json`, and a skill and hook for Claude Code. Files that exist are kept or only added to.

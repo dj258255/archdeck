@@ -17,7 +17,8 @@ describe('figure page (build, serve, export html)', { skip: path ? false : 'no C
   let b: Browser;
   const mouse = (type: string, x: number, y: number, extra: Record<string, unknown> = {}) => b.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', ...extra });
   const press = async (x: number, y: number) => { await mouse('mousePressed', x, y, { clickCount: 1, buttons: 1 }); await mouse('mouseReleased', x, y, { clickCount: 1 }); };
-  const at = async (sel: string) => (await b.eval(`(()=>{const r=document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`)) as [number, number];
+  /** The middle of an element, once it is there and has stopped moving: a slow machine opens a box later. */
+  const at = async (sel: string) => (await b.eval(`(async()=>{let was='',same=0;const end=performance.now()+5000;for(;;){const e=document.querySelector(${JSON.stringify(sel)}),r=e&&e.getBoundingClientRect(),p=r?[r.left+r.width/2,r.top+r.height/2]:null;same=p&&String(p)===was?same+1:0;was=String(p);if(same>=3)return p;if(performance.now()>end)throw new Error('not there or still moving: '+${JSON.stringify(sel)});await new Promise(q=>setTimeout(q,16))}})()`)) as [number, number];
   const shown = () => b.eval(`[...document.querySelectorAll('.fig')].filter(f=>f.offsetParent).map(f=>f.dataset.fig).join()`);
   const width = async () => Number(await b.eval(`document.querySelector('.fig:not([hidden]) svg.ifig').getBoundingClientRect().width`));
   const key = async (k: string) => { await b.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k, ...(k === 'Enter' ? { text: '\r' } : {}) }); await b.eval('new Promise(r=>setTimeout(r,30))'); };

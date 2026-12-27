@@ -21,7 +21,7 @@ order -> db "write"
 |---|---|
 | `packages/cli` | `archdeck` command: `init`, `render`, `serve`, `build`, `export`, `check`, `import`, `tree`, `rename`, `mcp`, and more |
 | `packages/core` | `archdeck-core`: grammar, layout, exports, `<archdeck-figure>`, `archdeck.min.js`. Browser and Node, no runtime dependencies |
-| `packages/vscode` | VS Code: a `.dg` file opens with its picture beside it, ` ```dg ` blocks are pictures in the Markdown preview |
+| `packages/vscode` | VS Code ([Marketplace](https://marketplace.visualstudio.com/items?itemName=archdeck.archdeck-vscode), [Open VSX](https://open-vsx.org/extension/archdeck/archdeck-vscode)): a `.dg` file opens with its picture beside it, ` ```dg ` blocks are pictures in the Markdown preview |
 | `packages/obsidian` | Obsidian: `.dg` files and ` ```dg ` blocks in notes are drawn |
 | `examples/` | An online shop, an event pipeline and a three-tier web service, in English and Korean |
 

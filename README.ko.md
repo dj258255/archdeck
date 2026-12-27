@@ -21,7 +21,7 @@ order -> db "쓰기"
 |---|---|
 | `packages/cli` | `archdeck` 명령: `init` · `render` · `serve` · `build` · `export` · `check` · `import` · `tree` · `rename` · `mcp` 등 |
 | `packages/core` | `archdeck-core`: 문법 읽기 · 자동 배치 · 내보내기 · `<archdeck-figure>` · `archdeck.min.js`. 브라우저 · Node 공용, 실행 의존성 없음 |
-| `packages/vscode` | VS Code: `.dg` 파일을 열면 옆에 그림, 마크다운 미리보기의 ` ```dg ` 블록도 그림 |
+| `packages/vscode` | VS Code([마켓](https://marketplace.visualstudio.com/items?itemName=archdeck.archdeck-vscode), [Open VSX](https://open-vsx.org/extension/archdeck/archdeck-vscode)): `.dg` 파일을 열면 옆에 그림, 마크다운 미리보기의 ` ```dg ` 블록도 그림 |
 | `packages/obsidian` | 옵시디언: `.dg` 파일과 노트 안 ` ```dg ` 블록이 그림 |
 | `examples/` | 온라인 쇼핑몰, 이벤트 파이프라인, 3계층 웹 서비스. 한국어와 영어 |
 

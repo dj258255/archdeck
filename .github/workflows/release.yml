@@ -1,8 +1,8 @@
 # A tag such as 0.1.0 makes a GitHub release with the VS Code and Obsidian files, then publishes to the registries.
 # npm trusts this workflow (npmjs.com, package settings, Trusted Publisher: release.yml, allow npm publish), so there is
-# no token; the first version of a package goes up by hand. VS Code Marketplace trusts it the same way (publisher
-# archdeck, Trusted Publishing). Open VSX follows when the secret OVSX_PAT exists. Building and testing sees no secret and
-# can ask for no publishing token. Run by hand with a released version, it publishes that version where it is missing.
+# no token; the first version of a package goes up by hand. VS Code Marketplace (publisher archdeck, Trusted Publishing) and
+# Open VSX (namespace archdeck, Trusted Publishers) trust it the same way. Building and testing can ask for no publishing
+# token. Run by hand with a released version, it publishes that version where it is missing.
 name: release
 on:
   push:
@@ -98,12 +98,10 @@ jobs:
   openvsx:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: out
-      - env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: |
-          [ -n "$OVSX_PAT" ] || { echo "No OVSX_PAT: skipped"; exit 0; }
-          npx --yes ovsx@1.5.0 publish --skip-duplicate release/archdeck.vsix
+      - run: npx --yes ovsx@1.5.0 publish --trusted-publishing --skip-duplicate release/archdeck.vsix

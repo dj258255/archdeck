@@ -4,7 +4,7 @@
 
 [브라우저에서 써 보기](https://dj258255.github.io/archdeck/) · [AI 연결](https://dj258255.github.io/archdeck/ai/) · [English](README.md)
 
-![.dg 파일로 그린 온라인 쇼핑몰](docs/images/online-shop.png)
+<a href="docs/images/online-shop.png#gh-light-mode-only"><img alt=".dg 파일로 그린 온라인 쇼핑몰" src="docs/images/online-shop.png"></a><a href="docs/images/online-shop.dark.png#gh-dark-mode-only" style="display:none"><img alt=".dg 파일로 그린 온라인 쇼핑몰" src="docs/images/online-shop.dark.png"></a>
 
 ```
 fig shop "온라인 쇼핑몰" box=row

@@ -4,7 +4,7 @@ Architecture diagrams and ERDs as code. Write boxes and lines in a small text gr
 
 [Try it in the browser](https://dj258255.github.io/archdeck/) · [AI tools](https://dj258255.github.io/archdeck/ai/) · [한국어](README.ko.md)
 
-![An online shop drawn from a .dg file](docs/images/online-shop.en.png)
+<a href="docs/images/online-shop.en.png#gh-light-mode-only"><img alt="An online shop drawn from a .dg file" src="docs/images/online-shop.en.png"></a><a href="docs/images/online-shop.en.dark.png#gh-dark-mode-only" style="display:none"><img alt="An online shop drawn from a .dg file" src="docs/images/online-shop.en.dark.png"></a>
 
 ```
 fig shop "Online shop" box=row

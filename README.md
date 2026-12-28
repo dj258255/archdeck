@@ -48,10 +48,10 @@ Creates `docs/architecture/` with a first diagram, a section in `AGENTS.md`, the
 
 ## In a README
 
-Write a ` ```dg ` block in a Markdown file and run `archdeck md README.md --write`. The picture goes above the block, in the same file; the block stays, folded. This one is made that way:
+Write a ` ```dg ` block in a Markdown file and run `archdeck md README.md --write`. The picture goes above the block, in the same file; the block stays, folded. GitHub shows a light or a dark picture, by the theme of the reader. This one is made that way:
 
 <!-- archdeck:figure -->
-![From text to picture](README-diagrams/readme.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="README-diagrams/readme.dark.svg"><img alt="From text to picture" src="README-diagrams/readme.svg"></picture>
 
 <details><summary>dg</summary>
 

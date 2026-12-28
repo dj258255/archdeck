@@ -48,10 +48,10 @@ node <이 저장소>/packages/cli/dist/cli.js init <프로젝트> --lang ko --co
 
 ## README에 그림 넣기
 
-md 파일에 ` ```dg ` 블록을 적고 `archdeck md README.md --write` 실행. 같은 파일의 블록 위에 그림이 들어가고, 블록은 접힌 채 남음. 아래 그림도 이렇게 만든 것:
+md 파일에 ` ```dg ` 블록을 적고 `archdeck md README.md --write` 실행. 같은 파일의 블록 위에 그림이 들어가고, 블록은 접힌 채 남음. 깃허브의 밝은 화면 · 어두운 화면에 맞는 그림이 각각 보임. 아래 그림도 이렇게 만든 것:
 
 <!-- archdeck:figure -->
-![글이 그림이 되는 순서](README.ko-diagrams/readme.svg)
+<picture><source media="(prefers-color-scheme: dark)" srcset="README.ko-diagrams/readme.dark.svg"><img alt="글이 그림이 되는 순서" src="README.ko-diagrams/readme.svg"></picture>
 
 <details><summary>dg</summary>
 

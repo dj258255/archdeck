@@ -36,6 +36,10 @@ export interface DgNode {
   dv?: string;
   x?: number;
   y?: number;
+  vw?: string;
+  alt?: string;
+  /** The table's own name once its figure is opened inside another. */
+  tn?: string;
   /** Set for tables (ERD): the columns, drawn as rows. */
   cols?: DgColumn[];
   [k: string]: unknown;
@@ -48,6 +52,12 @@ export interface DgEdge {
   lb?: string;
   lb2?: string;
   gp?: number;
+  k?: string;
+  line?: string;
+  end?: string;
+  anim?: string;
+  in?: string;
+  out?: string;
   /** Relation between tables: the marks at both ends, `<start>:<end>` of one, opt (0 or 1), many, many0 (0 or more). */
   rel?: string;
   /** Column rows the relation meets (index into cols). */

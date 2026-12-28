@@ -10,6 +10,10 @@
     "sourceMap": false,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "lib": ["ES2022", "DOM"]
+    "lib": ["ES2022", "DOM"],
+    "paths": {
+      "archdeck-core": ["./packages/core/src/index.ts"],
+      "archdeck-core/packs/*": ["./packages/core/src/packs/*.generated.ts"]
+    }
   }
 }

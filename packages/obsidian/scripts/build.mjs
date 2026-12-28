@@ -27,7 +27,7 @@ const data = {
 };
 rmSync(at('dist'), { recursive: true, force: true });
 mkdirSync(at('dist'));
-await build({ entryPoints: [at('src/main.ts')], outfile: at('dist/main.js'), bundle: true, minify: true, platform: 'browser', format: 'cjs', target: 'es2022', external: ['obsidian'], plugins: [data], legalComments: 'eof', logLevel: 'warning' });
+await build({ entryPoints: [at('src/main.ts')], outfile: at('dist/main.js'), bundle: true, minify: true, platform: 'browser', format: 'cjs', target: 'es2022', external: ['obsidian'], plugins: [data], legalComments: 'eof', logLevel: 'warning', tsconfigRaw: { compilerOptions: { strict: true } } });
 for (const f of ['manifest.json', 'styles.css']) cpSync(at(f), at('dist', f));
 const size = statSync(at('dist/main.js')).size;
 if (size > LIMIT) { console.error(`main.js is ${size} bytes, over the ${LIMIT} Obsidian Sync takes`); process.exit(1); }

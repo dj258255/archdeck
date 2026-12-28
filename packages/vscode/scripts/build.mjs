@@ -9,7 +9,7 @@ import { zip } from '../../../scripts/zip.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), at = (...p) => join(root, ...p);
 rmSync(at('dist'), { recursive: true, force: true });
 mkdirSync(at('dist'));
-await build({ entryPoints: [at('src/extension.ts')], outfile: at('dist/extension.cjs'), bundle: true, minify: true, platform: 'node', format: 'cjs', target: 'node20', external: ['vscode'], legalComments: 'eof', logLevel: 'warning' });
+await build({ entryPoints: [at('src/extension.ts')], outfile: at('dist/extension.cjs'), bundle: true, minify: true, platform: 'node', format: 'cjs', target: 'node20', external: ['vscode'], legalComments: 'eof', logLevel: 'warning', tsconfigRaw: { compilerOptions: { strict: true } } });
 cpSync(at('../core/fonts/pretendard/woff2-dynamic-subset'), at('dist/fonts'), { recursive: true });
 cpSync(at('../core/fonts/pretendard/LICENSE.txt'), at('dist/fonts/LICENSE.txt'));
 

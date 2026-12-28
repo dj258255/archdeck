@@ -120,7 +120,10 @@
         }
       }
     },
-    "markdown.markdownItPlugins": true
+    "markdown.markdownItPlugins": true,
+    "markdown.previewStyles": [
+      "./preview.css"
+    ]
   },
   "capabilities": {
     "untrustedWorkspaces": {

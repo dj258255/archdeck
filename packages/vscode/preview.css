@@ -1,0 +1,3 @@
+/* The Markdown preview: the picture for the theme. The style of each image holds the light one for pages without this file. */
+.vscode-dark img.archdeck-light, .vscode-high-contrast:not(.vscode-high-contrast-light) img.archdeck-light { display: none !important; }
+.vscode-dark img.archdeck-dark, .vscode-high-contrast:not(.vscode-high-contrast-light) img.archdeck-dark { display: block !important; }

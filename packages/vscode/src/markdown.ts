@@ -1,11 +1,14 @@
 // ```dg blocks in the Markdown preview. The picture goes in as an image, so nothing of a document becomes part of the page.
-import { b64, buildDeck, embedFont, figureSVG, svgSize } from 'archdeck-core';
+import { b64, buildDeck, embedFont, figureSVG, svgSize, themeOf } from 'archdeck-core';
 
 export interface Token { info: string; content: string }
 export type Rule = (tokens: Token[], i: number, ...rest: unknown[]) => string;
 export interface MarkdownIt { renderer: { rules: Record<string, Rule | undefined> } }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// the editor colour of VS Code's own dark theme; it only shows behind the words on lines
+const DARK_CSS = themeOf({ colors: { bg: '#1f1f1f' } }, () => {})[1];
 
 export function blockHTML(text: string, info: string, font: (t: string) => string, say: (m: string) => string): string {
   const r = buildDeck({ 'deck.json': JSON.stringify({ title: '', lang: /[가-힣]/.test(text) ? 'ko' : 'en' }), 'diagrams/block.dg': text });
@@ -15,9 +18,13 @@ export function blockHTML(text: string, info: string, font: (t: string) => strin
     const why = errors.length ? errors.map((d) => `${d.line ? `${d.line}: ` : ''}${say(d.message)}`).join('\n') : want ? `no figure or view ${want}` : 'no figure: start with fig id "Title"';
     return `<pre role="alert"><code>${esc(why)}\n\n${esc(text)}</code></pre>`;
   }
-  const svg = embedFont(figureSVG(f, { lang: r.config.lang, background: r.background ?? '#ffffff', themeCSS: r.themeCSS }), font(text + (f.desc ?? '')));
-  const { w } = svgSize(svg);
-  return `<p><img alt="${esc(f.desc || f.title || f.id)}" style="display:block;width:${Math.round(w)}px;max-width:100%;height:auto" src="data:image/svg+xml;base64,${b64(new TextEncoder().encode(svg))}"></p>\n`;
+  const face = font(text + (f.desc ?? ''));
+  const img = (cls: string, display: string, themeCSS: string) => {
+    const svg = embedFont(figureSVG(f, { lang: r.config.lang, background: r.background, themeCSS }), face);
+    return `<img class="${cls}" alt="${esc(f.desc || f.title || f.id)}" style="display:${display};width:${Math.round(svgSize(svg).w)}px;max-width:100%;height:auto" src="data:image/svg+xml;base64,${b64(new TextEncoder().encode(svg))}">`;
+  };
+  // no paper behind the pictures; preview.css swaps them in a dark theme (blueprint paints its own paper)
+  return f.style === 'blueprint' ? `<p>${img('archdeck', 'block', r.themeCSS)}</p>\n` : `<p>${img('archdeck-light', 'block', r.themeCSS)}${img('archdeck-dark', 'none', DARK_CSS)}</p>\n`;
 }
 
 /** Remembers the last pictures: the preview draws every block again on each key. */

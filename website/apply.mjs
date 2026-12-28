@@ -3,7 +3,7 @@
 // The site is a static export: its HTML and its scripts hold the same text, so both change together. A place that is not
 // found stops the run before anything is written. Running it again changes nothing.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -41,9 +41,28 @@ const home = [join(site, 'index.html')], link = (ko) => `<p class="actions" styl
 put('AI section (script)', js, 'children:"llms-full.txt"})]})]})]})]}),(0,b.jsxs)("section",', 'children:"llms-full.txt"})]})]})]}),(0,b.jsx)("p",{className:"actions",style:{marginTop:"28px"},children:(0,b.jsx)("a",{className:"btn big",href:"/archdeck/ai/",children:(0,b.jsx)(p.T,{ko:"MCP, 스킬, 훅 설치 방법",en:"Set up MCP, skill and hook"})})})]}),(0,b.jsxs)("section",');
 put('AI section (page)', home, 'llms-full.txt</a></dd></div></dl></section>', `llms-full.txt</a></dd></div></dl>${link('MCP, 스킬, 훅 설치 방법')}</section>`);
 
+// where a .dg shows up: GitHub, Obsidian and VS Code, on the first page after the live example and on ai/
+const PLACES = [
+  ['github', 'https://github.com/dj258255/archdeck#readme', 'GitHub README', 'GitHub README', '블록을 적고 push하면 그림이 들어감', 'Write the block and push: the picture goes in'],
+  ['obsidian', 'https://github.com/dj258255/archdeck/tree/main/packages/obsidian', '옵시디언', 'Obsidian', '노트 안에 바로 그림', 'Drawn right in the note'],
+  ['vscode', 'https://marketplace.visualstudio.com/items?itemName=archdeck.archdeck-vscode', 'VS Code', 'VS Code', '코드를 고치면 옆의 그림도 바뀜', 'Edit the code, the picture beside it follows'],
+];
+const TITLE = ['적은 곳에서 바로 그림으로', 'A picture wherever you write it'], TEXT = ['깃허브, 옵시디언, VS Code에서 같은 그림. 밝은 화면과 어두운 화면에 각각 맞춤.', 'The same diagram in GitHub, Obsidian and VS Code, each in its light or dark theme.'];
+const src = (id, l, t) => `/archdeck/places/${id}.${l}.${t}.webp`;
+const CSS = '.places{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}.places li:first-child{grid-column:1/-1}.places a{display:block;color:inherit;text-decoration:none}.places img{display:block;width:100%;height:auto;margin-bottom:12px;border:1px solid var(--rule);border-radius:12px}.places a:hover b{text-decoration:underline;text-underline-offset:3px}.places small{display:block;color:var(--sub);font-size:15px;line-height:1.6}@media(max-width:700px){.places{grid-template-columns:minmax(0,1fr)}}';
+const size = (id) => (id === 'github' ? [1680, 864] : [1400, 720]);
+const pic = (id, l, alt) => `<picture><source media="(prefers-color-scheme:dark)" srcSet="${src(id, l, 'dark')}"/><img src="${src(id, l, 'light')}" alt="${alt}" width="${size(id)[0]}" height="${size(id)[1]}" loading="lazy"/></picture>`;
+const placesHTML = `<section><style>${CSS}</style><h2>${TITLE[0]}</h2><p>${TEXT[0]}</p><ul class="places">${PLACES.map(([id, url, ko, , sub]) => `<li><a href="${url}">${pic(id, 'ko', ko)}<b>${ko}</b><small>${sub}</small></a></li>`).join('')}</ul></section>`;
+const J = JSON.stringify, two = ([ko, en]) => `"ko"===a?${J(ko)}:${J(en)}`;
+const placesJS = `(0,b.jsxs)("section",{children:[(0,b.jsx)("style",{dangerouslySetInnerHTML:{__html:${J(CSS)}}}),(0,b.jsx)("h2",{children:${two(TITLE)}}),(0,b.jsx)("p",{children:${two(TEXT)}}),(0,b.jsx)("ul",{className:"places",children:${J(PLACES)}.map(d=>(0,b.jsx)("li",{children:(0,b.jsxs)("a",{href:d[1],children:[(0,b.jsxs)("picture",{children:[(0,b.jsx)("source",{media:"(prefers-color-scheme:dark)",srcSet:"/archdeck/places/"+d[0]+"."+("ko"===a?"ko":"en")+".dark.webp"}),(0,b.jsx)("img",{src:"/archdeck/places/"+d[0]+"."+("ko"===a?"ko":"en")+".light.webp",alt:"ko"===a?d[2]:d[3],width:"github"===d[0]?1680:1400,height:"github"===d[0]?864:720,loading:"lazy"})]}),(0,b.jsx)("b",{children:"ko"===a?d[2]:d[3]}),(0,b.jsx)("small",{children:"ko"===a?d[4]:d[5]})]})},d[0]))})]}),`;
+const aiHead = '(0,b.jsxs)("section",{children:[(0,b.jsx)("h2",{children:(0,b.jsx)(p.T,{ko:"AI 연결"';
+put('places (script)', js, aiHead, placesJS + aiHead);
+put('places (page)', home, '<section><h2>AI 연결</h2>', `${placesHTML}<section><h2>AI 연결</h2>`);
+
 for (const [f, s] of out) writeFileSync(f, s);
 mkdirSync(join(site, 'ai'), { recursive: true });
 copyFileSync(join(here, 'ai/index.html'), join(site, 'ai/index.html'));
+cpSync(join(here, 'places'), join(site, 'places'), { recursive: true });
 for (const l of ['ko', 'en']) execFileSync(process.execPath, [join(root, 'packages/cli/dist/cli.js'), 'render', '-i', join(here, `ai/flow.${l}.dg`), '-o', join(site, `ai/flow.${l}.svg`)], { stdio: ['ignore', 'ignore', 'inherit'] });
 const full = join(site, 'llms-full.txt'), web = '- Web editor: paste the text into the code panel; problems are listed with line numbers.\n';
 const guide = readFileSync(join(root, 'packages/core/assets/ai-guide.md'), 'utf8');

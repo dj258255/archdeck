@@ -52,6 +52,7 @@ dd code,p code{color:var(--ink);font-size:.9em}
 .site-f{display:flex;flex-wrap:wrap;gap:8px 24px;padding:22px max(24px,50vw - 600px) 28px;background:var(--ground);font-size:13px}
 .site-f a{color:var(--sub);text-decoration:none}
 .site-f a:hover{color:var(--ink);text-decoration:underline}
+.places{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}.places li:first-child{grid-column:1/-1}.places a{display:block;color:inherit;text-decoration:none}.places img{display:block;width:100%;height:auto;margin-bottom:12px;border:1px solid var(--rule);border-radius:12px}.places a:hover b{text-decoration:underline;text-underline-offset:3px}.places small{display:block;color:var(--sub);font-size:15px;line-height:1.6}@media(max-width:700px){.places{grid-template-columns:minmax(0,1fr)}}
 html[lang=ko] [data-l=en],html[lang=en] [data-l=ko]{display:none!important}
 @media (max-width:860px){.site-h{gap:16px;padding:0 16px}.site-h nav{gap:14px}main{padding:40px 16px 72px}section{margin-top:72px}dl>div{grid-template-columns:minmax(0,1fr);gap:2px}.code pre{padding-top:48px}}
 @media (max-width:480px){.site-h{gap:12px;padding:0 12px;font-size:14px}.site-h nav{gap:11px}.brand{gap:0;font-size:0}}
@@ -110,6 +111,16 @@ npx pnpm@12.10.1 build</pre></div>
     }
   }
 }</pre></div>
+</section>
+
+<section id="places">
+<h2><span data-l="ko">적은 곳에서 바로 그림으로</span><span data-l="en">A picture wherever you write it</span></h2>
+<p><span data-l="ko">깃허브, 옵시디언, VS Code에서 같은 그림. 밝은 화면과 어두운 화면에 각각 맞춤.</span><span data-l="en">The same diagram in GitHub, Obsidian and VS Code, each in its light or dark theme.</span></p>
+<ul class="places">
+<li><a href="https://github.com/dj258255/archdeck#readme"><picture data-l="ko"><source media="(prefers-color-scheme:dark)" srcset="/archdeck/places/github.ko.dark.webp"><img src="/archdeck/places/github.ko.light.webp" alt="GitHub README" width="1680" height="864" loading="lazy"></picture><picture data-l="en"><source media="(prefers-color-scheme:dark)" srcset="/archdeck/places/github.en.dark.webp"><img src="/archdeck/places/github.en.light.webp" alt="GitHub README" width="1680" height="864" loading="lazy"></picture><b><span data-l="ko">GitHub README</span><span data-l="en">GitHub README</span></b><small><span data-l="ko">블록을 적고 push하면 그림이 들어감</span><span data-l="en">Write the block and push: the picture goes in</span></small></a></li>
+<li><a href="https://github.com/dj258255/archdeck/tree/main/packages/obsidian"><picture data-l="ko"><source media="(prefers-color-scheme:dark)" srcset="/archdeck/places/obsidian.ko.dark.webp"><img src="/archdeck/places/obsidian.ko.light.webp" alt="옵시디언" width="1400" height="720" loading="lazy"></picture><picture data-l="en"><source media="(prefers-color-scheme:dark)" srcset="/archdeck/places/obsidian.en.dark.webp"><img src="/archdeck/places/obsidian.en.light.webp" alt="Obsidian" width="1400" height="720" loading="lazy"></picture><b><span data-l="ko">옵시디언</span><span data-l="en">Obsidian</span></b><small><span data-l="ko">노트 안에 바로 그림</span><span data-l="en">Drawn right in the note</span></small></a></li>
+<li><a href="https://marketplace.visualstudio.com/items?itemName=archdeck.archdeck-vscode"><picture data-l="ko"><source media="(prefers-color-scheme:dark)" srcset="/archdeck/places/vscode.ko.dark.webp"><img src="/archdeck/places/vscode.ko.light.webp" alt="VS Code" width="1400" height="720" loading="lazy"></picture><picture data-l="en"><source media="(prefers-color-scheme:dark)" srcset="/archdeck/places/vscode.en.dark.webp"><img src="/archdeck/places/vscode.en.light.webp" alt="VS Code" width="1400" height="720" loading="lazy"></picture><b><span data-l="ko">VS Code</span><span data-l="en">VS Code</span></b><small><span data-l="ko">코드를 고치면 옆의 그림도 바뀜</span><span data-l="en">Edit the code, the picture beside it follows</span></small></a></li>
+</ul>
 </section>
 
 <section id="readme">

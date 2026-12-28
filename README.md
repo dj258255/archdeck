@@ -4,7 +4,7 @@ Architecture diagrams and ERDs as code. Write boxes and lines in a small text gr
 
 [Try it in the browser](https://dj258255.github.io/archdeck/) · [AI tools](https://dj258255.github.io/archdeck/ai/) · [한국어](README.ko.md)
 
-![An online shop drawn from a .dg file](docs/images/online-shop.en.png)
+<a href="docs/images/online-shop.en.png#gh-light-mode-only"><img alt="An online shop drawn from a .dg file" src="docs/images/online-shop.en.png"></a><a href="docs/images/online-shop.en.dark.png#gh-dark-mode-only" style="display:none"><img alt="An online shop drawn from a .dg file" src="docs/images/online-shop.en.dark.png"></a>
 
 ```
 fig shop "Online shop" box=row
@@ -48,10 +48,10 @@ Creates `docs/architecture/` with a first diagram, a section in `AGENTS.md`, the
 
 ## In a README
 
-Write a ` ```dg ` block in a Markdown file and run `archdeck md README.md --write`. The picture goes above the block, in the same file; the block stays, folded. This one is made that way:
+Write a ` ```dg ` block in a Markdown file and run `archdeck md README.md --write`. The picture goes above the block, in the same file; the block stays, folded. GitHub shows a light or a dark picture, by the theme of the reader. This one is made that way:
 
 <!-- archdeck:figure -->
-![From text to picture](README-diagrams/readme.svg)
+<a href="README-diagrams/readme.svg#gh-light-mode-only"><img alt="From text to picture" src="README-diagrams/readme.svg"></a><a href="README-diagrams/readme.dark.svg#gh-dark-mode-only" style="display:none"><img alt="From text to picture" src="README-diagrams/readme.dark.svg"></a>
 
 <details><summary>dg</summary>
 

@@ -1,11 +1,12 @@
 // archdeck md: ```dg blocks in a Markdown file -> SVG files + image links, for README files and docs that GitHub,
 // VS Code preview or any Markdown viewer shows without running anything. Two ways:
 //   md a.md            another file (a.out.md) with images in place of the blocks, like mermaid-cli's Markdown mode
-//   md a.md --write    the same file: the image goes above its block, which stays, folded. Run it again after an edit
+//   md a.md --write    the same file: the image goes above its block, which stays, folded. Run it again after an edit.
+//                      GitHub shows a second, dark picture to readers with a dark theme
 import { readText } from './files.js';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative } from 'node:path';
-import { type BuildResult, buildDeck, type Diagnostic, figureSVG } from 'archdeck-core';
+import { type BuildResult, buildDeck, type Diagnostic, figureSVG, themeOf } from 'archdeck-core';
 import './packs.js';
 
 export const isMarkdown = (path: string) => /\.(md|markdown)$/i.test(path);
@@ -71,7 +72,10 @@ export function findBlock(text: string, fig?: string): { text: string; fig?: str
 }
 
 type Font = (doc: string) => string;
-interface Image { block: Block; file: string; title: string; svg: string }
+interface Image { block: Block; file: string; title: string; svg: string; /** The same picture for a dark page; none when the style paints its own paper. */ dark?: { file: string; svg: string } }
+
+/** The page colour of GitHub's dark theme, so the picture has no visible edge there. */
+const DARK_PAGE = '#0d1117', DARK_CSS = themeOf({ colors: { bg: DARK_PAGE } }, () => {})[1];
 
 /** Draws every block. Null when one has an error: then nothing may be written. */
 function draw(blocks: Block[], input: string, dir: string, font: Font, log: (m: string) => void): Image[] | null {
@@ -83,15 +87,30 @@ function draw(blocks: Block[], input: string, dir: string, font: Font, log: (m: 
     if (id === undefined) continue;
     const f = r.figures[id];
     let name = id, k = 2;
-    while (used.has(name)) name = `${id}-${k++}`;
-    used.add(name);
-    images.push({ block: b, file: join(dir, `${name}.svg`), title: f.title || id, svg: font(figureSVG(f, { logos: r.logos.ratios, logoUris: r.logos.uris, lang: r.config.lang, background: r.background ?? '#ffffff' })) });
+    while (used.has(name) || used.has(`${name}.dark`)) name = `${id}-${k++}`;
+    used.add(name).add(`${name}.dark`);
+    const svg = (background: string, themeCSS?: string) => font(figureSVG(f, { logos: r.logos.ratios, logoUris: r.logos.uris, lang: r.config.lang, background, themeCSS }));
+    images.push({
+      block: b, file: join(dir, `${name}.svg`), title: f.title || id, svg: svg('#ffffff'),
+      ...(f.style === 'blueprint' ? {} : { dark: { file: join(dir, `${name}.dark.svg`), svg: svg(DARK_PAGE, DARK_CSS) } }),
+    });
   }
   if (errors) { log(`${errors} error${errors === 1 ? '' : 's'}: nothing written`); return null; }
   return images;
 }
 
-const imageLink = (im: Image, md: string) => `![${im.title.replace(/[[\]]/g, '')}](${encodeURI(relative(dirname(md), im.file).split('\\').join('/')).replace(/\(/g, '%28').replace(/\)/g, '%29')})`;
+const url = (file: string, md: string) => encodeURI(relative(dirname(md), file).split('\\').join('/')).replace(/\(/g, '%28').replace(/\)/g, '%29');
+const imageLink = (im: Image, md: string) => `![${im.title.replace(/[[\]]/g, '')}](${url(im.file, md)})`;
+const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** What --write puts in. GitHub hides the link of the other theme by its #gh-...-mode-only end, also when the reader's
+ *  GitHub and system themes differ, where <picture> shows the wrong one. GitHub drops style=; elsewhere it leaves the light one. */
+const pictureLink = (im: Image, md: string, more = '') => {
+  if (!im.dark) return imageLink(im, md);
+  const link = (file: string, mode: string, hide = '') => { const u = attr(url(file, md)); return `<a href="${u}#gh-${mode}-mode-only"${hide}><img alt="${attr(im.title)}" src="${u}"${more}></a>`; };
+  return link(im.file, 'light') + link(im.dark.file, 'dark', ' style="display:none"');
+};
+/** An image line written by imageLink or pictureLink. Group 1: attributes added by hand after the first src, such as width. */
+const OURS = /^(?:!\[.*\]\(.*\)|<a href="[^"]*#gh-light-mode-only"><img alt="[^"]*" src="[^"]*"((?:\s[^>]*)?)><\/a><a href="[^"]*#gh-dark-mode-only"[^>]*><img [^>]*><\/a>)\s*$/;
 
 export function markdown(input: string, out: string | undefined, assets: string | undefined, font: Font): number {
   const md = readText(input).replace(/\r\n?/g, '\n');
@@ -140,21 +159,21 @@ export function writeInPlace(input: string, o: WriteOptions): WriteResult {
   if (open) { log(`error ${input}:${open.start + 1}: the block is not closed`); return { changed, blocks: blocks.length, ok: false }; }
   const images = draw(blocks, input, o.assets ?? join(dirname(input), `${basename(input, extname(input))}-diagrams`), o.font, log);
   if (!images) return { changed, blocks: blocks.length, ok: false };
-  for (const im of images) {
-    if (existsSync(im.file) && readFileSync(im.file, 'utf8') === im.svg) continue;
-    changed.push(im.file);
-    if (!o.check) { mkdirSync(dirname(im.file), { recursive: true }); writeFileSync(im.file, im.svg); }
+  for (const { file, svg } of images.flatMap((im) => [im, ...(im.dark ? [im.dark] : [])])) {
+    if (existsSync(file) && readFileSync(file, 'utf8') === svg) continue;
+    changed.push(file);
+    if (!o.check) { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, svg); }
   }
   const lines = md.split('\n');
   for (const im of [...images].reverse()) {
-    const { start, end } = im.block, link = imageLink(im, input), at = wrappedAt(lines, im.block);
+    const { start, end } = im.block, at = wrappedAt(lines, im.block);
     if (at < 0) {
-      lines.splice(start, end - start + 1, MARK[0], link, '', '<details><summary>dg</summary>', '', ...lines.slice(start, end + 1), '', '</details>', MARK[1]);
+      lines.splice(start, end - start + 1, MARK[0], pictureLink(im, input), '', '<details><summary>dg</summary>', '', ...lines.slice(start, end + 1), '', '</details>', MARK[1]);
       continue;
     }
-    // wrapped before: only the image line is ours to change, so a summary or an <img> written by hand stays
-    const i = lines.findIndex((l, n) => n > at && n < start && /^!\[.*\]\(.*\)\s*$/.test(l));
-    if (i >= 0) lines[i] = link;
+    // wrapped before: only the image line is ours to change, so a summary, a width or an <img> written by hand stays
+    const i = lines.findIndex((l, n) => n > at && n < start && OURS.test(l));
+    if (i >= 0) lines[i] = pictureLink(im, input, OURS.exec(lines[i])?.[1]);
   }
   const next = lines.join('\n');
   if (next !== md) {

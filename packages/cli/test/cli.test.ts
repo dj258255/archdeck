@@ -171,16 +171,28 @@ describe('local Markdown and moving decks between the web editor and folders', (
     assert.equal(existsSync(join(d, 'README-diagrams')), false, '--check writes nothing');
     assert.equal(run('md', f, '--write').status, 0);
     const first = readFileSync(f, 'utf8');
-    assert.equal(first.replace(/\r\n/g, '\n'), `# Doc\n\n<!-- archdeck:figure -->\n![Alpha](README-diagrams/a.svg)\n\n<details><summary>dg</summary>\n\n${block}\n\n</details>\n<!-- /archdeck:figure -->\n\n${shown}\n\nend\n`);
+    assert.equal(first.replace(/\r\n/g, '\n'), `# Doc\n\n<!-- archdeck:figure -->\n<a href="README-diagrams/a.svg#gh-light-mode-only"><img alt="Alpha" src="README-diagrams/a.svg"></a><a href="README-diagrams/a.dark.svg#gh-dark-mode-only" style="display:none"><img alt="Alpha" src="README-diagrams/a.dark.svg"></a>\n\n<details><summary>dg</summary>\n\n${block}\n\n</details>\n<!-- /archdeck:figure -->\n\n${shown}\n\nend\n`);
     assert.doesNotMatch(first, /[^\r]\n/, 'line ends are kept');
     assert.deepEqual([run('md', f, '--write').stdout, run('md', f, '--check').status, readFileSync(f, 'utf8')], ['', 0, first]);
     // an edited block: new picture and link; words written by hand around it stay
-    writeFileSync(f, first.replace('fig a "Alpha"', 'fig b "Beta"').replace('<summary>dg<', '<summary>Source<'));
+    writeFileSync(f, first.replace('fig a "Alpha"', 'fig b "Beta"').replace('<summary>dg<', '<summary>Source<').replace('a.svg">', 'a.svg" width="600">'));
     assert.equal(run('md', d, '--write').status, 0);
     const second = readFileSync(f, 'utf8');
-    assert.match(second, /!\[Beta\]\(README-diagrams\/b\.svg\)/);
+    assert.match(second, /src="README-diagrams\/b\.svg" width="600"><\/a><a href="README-diagrams\/b\.dark\.svg#gh-dark-mode-only" style="display:none"><img alt="Beta" src="README-diagrams\/b\.dark\.svg" width="600"><\/a>/);
+    assert.match(readFileSync(join(d, 'README-diagrams', 'b.svg'), 'utf8'), /fill="#ffffff"/);
+    assert.match(readFileSync(join(d, 'README-diagrams', 'b.dark.svg'), 'utf8'), /fill="#0d1117"/);
     assert.match(second, /<summary>Source</);
     assert.equal(second.split('<!-- archdeck:figure -->').length, 2);
+  });
+  it('md --write: an image line of 0.1.1 gets the dark picture; blueprint has its own paper and needs none', () => {
+    const d = tmp(), f = join(d, 'a.md');
+    writeFileSync(f, '<!-- archdeck:figure -->\n![Old](a-diagrams/a.svg)\n\n```dg\nfig a "A & <B>"\nnode p "P"\n```\n<!-- /archdeck:figure -->\n\n```dg\nfig b "B" style=blueprint\nnode p "P"\n```\n\n```dg\nfig a.dark "C"\nnode p "P"\n```\n');
+    assert.equal(run('md', f, '--write').status, 0);
+    const t = readFileSync(f, 'utf8');
+    assert.match(t, /<img alt="A &amp; &lt;B&gt;" src="a-diagrams\/a\.svg"><\/a>/);
+    assert.doesNotMatch(t, /!\[Old\]/);
+    assert.match(t, /!\[B\]\(a-diagrams\/b\.svg\)/);
+    assert.deepEqual(readdirSync(join(d, 'a-diagrams')).sort(), ['a.dark-2.dark.svg', 'a.dark-2.svg', 'a.dark.svg', 'a.svg', 'b.svg']);
   });
   it('md --write: an error or an open block leaves the file alone', () => {
     const d = tmp();

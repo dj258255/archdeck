@@ -58,6 +58,11 @@ try {
   await wait(600); await shot('code');
   await ev(`await app.workspace.getLeaf().openFile(app.vault.getAbstractFileByPath('노트.md'),{state:{mode:'preview'}})`);
   await until('a picture in the note', `const i=document.querySelector('.archdeck-img');return i&&i.complete&&i.naturalWidth>100`);
+  const seen = `[...document.querySelectorAll('.archdeck-img')].filter(x=>x.offsetParent).map(x=>/archdeck-(light|dark)/.exec(x.className)[1]).join()`;
+  for (const theme of process.env.DARK ? ['light', 'dark'] : ['dark', 'light']) {
+    await ev(`document.body.classList.toggle('theme-dark',${theme === 'dark'});document.body.classList.toggle('theme-light',${theme !== 'dark'})`);
+    assert.equal(await ev(`return ${seen}`), theme, `the ${theme} picture alone`);
+  }
   await until('the error of the other block', `return [...document.querySelectorAll('.archdeck-in-note')].filter(x=>x.offsetParent).length===1`);
   console.log('ok a dg block in a note, and its error');
   await wait(500); await shot('note');

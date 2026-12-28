@@ -1,19 +1,26 @@
 // Archdeck in Obsidian: a .dg file of the vault opens as its picture, with the code beside it on demand, and ```dg blocks
 // in notes are drawn. Everything runs in the app; nothing is sent anywhere.
 import { getLanguage, Plugin, TextFileView, type TFile, type WorkspaceLeaf } from 'obsidian';
-import { aroundFile, buildDeck, decodeText, deckText, embedFont, figureFiles, figureSVG, fontFaceCSS, koMessage, piecesFor, placeOf, previewPage, reachable, type BuildResult, type DeckFiles } from 'archdeck-core';
-import '../../cli/src/packs.js';
+import { aroundFile, buildDeck, decodeText, deckText, embedFont, figureFiles, figureSVG, fontFaceCSS, koMessage, piecesFor, placeOf, previewPage, reachable, registerIconPack, themeOf, type BuildResult, type DeckFiles, type IconPack } from 'archdeck-core';
 import FONTS from 'archdeck-fonts';
+import ICONS from 'archdeck-icons';
 
 const VIEW = 'archdeck', WAIT = 150;
-const lang = () => { try { return getLanguage(); } catch { return navigator.language; } }; // getLanguage: Obsidian 1.8+
-const ko = lang().startsWith('ko'), say = (m: string) => (ko ? koMessage(m) : m);
+const ko = getLanguage().startsWith('ko'), say = (m: string) => (ko ? koMessage(m) : m);
 const T = ko
   ? { code: '코드 보기 · 숨기기', none: '표시할 그림 없음', fresh: '새 아키텍처 그림', file: '그림', dg: 'fig %id "새 그림"\n\nnode a "상자 A" "하는 일" icon=server\nnode b "상자 B" "하는 일" icon=storage\n\na -> b "글"\n' }
   : { code: 'Show or hide the code', none: 'No diagram to show', fresh: 'New architecture diagram', file: 'diagram', dg: 'fig %id "New diagram"\n\nnode a "Box A" "what it does" icon=server\nnode b "Box B" "what it does" icon=storage\n\na -> b "label"\n' };
 
 const bytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
 const font = (text: string) => fontFaceCSS(Object.fromEntries(piecesFor(text).filter((f) => FONTS[f]).map((f) => [f, bytes(FONTS[f])])));
+/** The icon packs, unpacked when the first picture needs them. */
+let packs: Promise<void> | undefined;
+const icons = () => packs ??= (async () => {
+  const text = await new Response(new Blob([bytes(ICONS)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  for (const p of JSON.parse(text) as IconPack[]) registerIconPack(p);
+})();
+// the colour of a note in Obsidian's own dark theme; it only shows behind the words on lines
+const DARK = '#1e1e1e', DARK_CSS = themeOf({ colors: { bg: DARK } }, () => {})[1];
 const langOf = (text: string) => (/[가-힣]/.test(text) ? 'ko' : 'en');
 
 class DgView extends TextFileView {
@@ -67,6 +74,7 @@ class DgView extends TextFileView {
   private async draw() {
     const file = this.file, n = ++this.turn;
     if (!file) return;
+    await icons();
     const all = new Map(this.app.vault.getFiles().map((f): [string, TFile] => [f.path, f]));
     const around = aroundFile(file.path, all.keys());
     let files: DeckFiles = {};
@@ -92,8 +100,8 @@ class DgView extends TextFileView {
     if (!this.at) { this.cur?.remove(); this.cur = null; return; }
     // the new picture loads behind the old one, so typing does not flicker
     const f = this.next = createEl('iframe', { attr: { sandbox: 'allow-scripts', title: this.getDisplayText() } });
-    f.style.visibility = 'hidden';
-    f.onload = () => { if (f !== this.next) return; f.style.visibility = ''; this.cur?.remove(); this.cur = f; this.next = null; };
+    f.addClass('archdeck-loading');
+    f.onload = () => { if (f !== this.next) return; f.removeClass('archdeck-loading'); this.cur?.remove(); this.cur = f; this.next = null; };
     f.srcdoc = embedFont(previewPage(r, { at: this.at, dark: document.body.hasClass('theme-dark'), nonce: this.nonce }), font(deckText(files, r.config.lang)));
     this.pic.append(f);
   }
@@ -107,18 +115,25 @@ export default class Archdeck extends Plugin {
     this.addCommand({ id: 'new', name: T.fresh, callback: () => void this.fresh() });
   }
 
-  /** A block in a note: one picture, light behind it so it reads the same in the dark and in a PDF of the note. */
-  private block(source: string, el: HTMLElement) {
+  /** A block in a note: a light and a dark picture without paper; styles.css shows the one of the theme, and the light one in a PDF. */
+  private async block(source: string, el: HTMLElement) {
+    await icons();
     const r = buildDeck({ 'deck.json': JSON.stringify({ title: '', lang: langOf(source) }), 'diagrams/block.dg': source });
     const errors = r.diagnostics.filter((d) => d.severity === 'error' && !d.link), f = Object.values(r.figures)[0];
     if (errors.length || !f) {
       el.createEl('pre', { cls: 'archdeck-note archdeck-in-note', text: errors.map((d) => `${d.line ? `${d.line}: ` : ''}${say(d.message)}`).join('\n') || 'no figure: start with fig id "Title"' });
       return;
     }
-    const svg = embedFont(figureSVG(f, { lang: r.config.lang, background: r.background ?? '#ffffff', themeCSS: r.themeCSS }), font(source + (f.desc ?? '')));
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-    const img = el.createEl('img', { cls: 'archdeck-img', attr: { alt: f.desc || f.title || f.id, src: url } });
-    img.onload = () => URL.revokeObjectURL(url);
+    const face = font(source + (f.desc ?? ''));
+    const draw = (cls: string, themeCSS: string) => {
+      const svg = embedFont(figureSVG(f, { lang: r.config.lang, background: r.background, themeCSS }), face);
+      const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      const img = el.createEl('img', { cls: `archdeck-img ${cls}`, attr: { alt: f.desc || f.title || f.id, src: url } });
+      img.onload = () => URL.revokeObjectURL(url);
+    };
+    if (f.style === 'blueprint') { draw('', r.themeCSS); return; } // paints its own paper
+    draw('archdeck-light', r.themeCSS);
+    draw('archdeck-dark', DARK_CSS);
   }
 
   private async fresh() {

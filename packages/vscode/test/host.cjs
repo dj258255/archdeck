@@ -32,7 +32,7 @@ exports.run = async () => {
     assert.equal(fs.readFileSync(pdf.fsPath).subarray(0, 5).toString(), '%PDF-');
     ok(`pdf ${fs.statSync(pdf.fsPath).size} bytes`);
     const html = await vscode.commands.executeCommand('markdown.api.render', '# 제목\n\n```dg\nfig a "주문"\nnode x "결제"\nnode y "DB" view=other\nx -> y\n```\n\n```dg\nfig b\nnope\n```\n\n```js\n1\n```\n');
-    assert.match(html, /<img alt="[^"]*결제[^>]*data:image\/svg\+xml;base64/); assert.match(html, /role="alert"/); assert.match(html, /class="[^"]*js|<code/);
+    assert.match(html, /<img class="archdeck-dark"/); assert.match(html, /<img class="archdeck-light" alt="[^"]*결제[^>]*data:image\/svg\+xml;base64/); assert.match(html, /role="alert"/); assert.match(html, /class="[^"]*js|<code/);
     ok('dg blocks in the Markdown preview');
     await vscode.commands.executeCommand('workbench.action.closeAllEditors');
     await vscode.commands.executeCommand('markdown.showPreview', at('note.md')); await wait(2500); await pause('markdown');

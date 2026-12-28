@@ -69,7 +69,7 @@ function lnShape(d,shape){if(!shape||shape==='ortho')return d;const P=[];let x=0
     const r=shape==='curve'?Math.min(l1,l2)/2:Math.min(12,l1/2,l2/2);if(r<0.5){o+=`L${f(b[0])} ${f(b[1])}`;continue}
     const p1=[b[0]+(a[0]-b[0])*r/l1,b[1]+(a[1]-b[1])*r/l1],p2=[b[0]+(c[0]-b[0])*r/l2,b[1]+(c[1]-b[1])*r/l2];o+=`L${f(p1[0])} ${f(p1[1])}Q${f(b[0])} ${f(b[1])} ${f(p2[0])} ${f(p2[1])}`}
   const z=P[P.length-1];return o+`L${f(z[0])} ${f(z[1])}`}
-function figSVG(D){const NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{if(n.cols){NS[n.id]=Object.assign({},n,{I:{lg:null,w:n.bw,h:n.bh},bot:n.y+n.bh/2});return}if(D.box==='row'&&n.bw){NS[n.id]=Object.assign({},n,{I:{lg:null,w:n.bw,h:n.bh},bot:n.y+n.bh/2+6});return}const I=figIco(n);NS[n.id]=Object.assign({},n,{I,bot:n.y+I.h/2+28+(n.sub?20:0)+(n.ex?19:0)+(n.own?19:0)+9})});
+function figSVG(D){const ID=esc(D.id||'f'),NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{if(n.cols){NS[n.id]=Object.assign({},n,{I:{lg:null,w:n.bw,h:n.bh},bot:n.y+n.bh/2});return}if(D.box==='row'&&n.bw){NS[n.id]=Object.assign({},n,{I:{lg:null,w:n.bw,h:n.bh},bot:n.y+n.bh/2+6});return}const I=figIco(n);NS[n.id]=Object.assign({},n,{I,bot:n.y+I.h/2+28+(n.sub?20:0)+(n.ex?19:0)+(n.own?19:0)+9})});
   const side=(n,s)=>{const I=n.I,p=6;return s==='l'?[n.x-I.w/2-p,n.y]:s==='r'?[n.x+I.w/2+p,n.y]:s==='t'?[n.x,n.y-I.h/2-p]:[n.x,n.bot]};
   const route=e=>{if(e.d)return e.d;const a=NS[e.f],b=NS[e.t];if(!a||!b)return '';const fs=e.fs||(b.x>a.x+20?'r':b.x<a.x-20?'l':b.y>a.y?'b':'t'),ts=e.ts||(fs==='r'?'l':fs==='l'?'r':fs==='b'?'t':'b');
     const [x1,y1]=side(a,fs),[x2,y2]=side(b,ts);const hz=fs==='l'||fs==='r',hz2=ts==='l'||ts==='r';
@@ -88,13 +88,13 @@ function figSVG(D){const NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{i
       const dir=v?Math.sign(q[0]-p[0])*s:-Math.sign(q[1]-p[1])*s;Q[k][v]+=3*dir;Q[(k+1)%n][v]+=3*dir;hit=1});
     return hit?Q.map((p,k)=>k?(p[0]===Q[k-1][0]?`V${f(p[1])}`:`H${f(p[0])}`):`M${f(p[0])} ${f(p[1])}`).join('')+'Z':d};
   const zp=d=>SK?`<path class="fzf" d="${d}"/><path class="fz1" d="${skBox(d,0)}"/><path class="fz2" d="${skBox(d,1)}"/>`:`<path d="${d}"/>`;
-  const z=(D.zones||[]).map((g,gi)=>g.d?`<g class="fz ${g.kind||''}${g.exp?' fexp':''}"${g.exp?` data-exp="${esc(g.exp)}"`:''}>${zp(zin(g.d,gi))}${g.label?`<text x="${g.lx}" y="${g.ly}">${esc(g.label)}</text>`:''}</g>`:SK?`<g class="fz ${g.kind||''}">${zp(`M${g.x} ${g.y}H${g.x+g.w}V${g.y+g.h}H${g.x}Z`)}<text x="${g.x+14}" y="${g.y+24}">${esc(g.label)}</text></g>`:`<g class="fz ${g.kind||''}"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/><text x="${g.x+14}" y="${g.y+24}">${esc(g.label)}</text></g>`).join('');
+  const z=(D.zones||[]).map((g,gi)=>g.d?`<g class="fz ${esc(g.kind)}${g.exp?' fexp':''}"${g.exp?` data-exp="${esc(g.exp)}"`:''}>${zp(zin(g.d,gi))}${g.label?`<text x="${g.lx}" y="${g.ly}">${esc(g.label)}</text>`:''}</g>`:SK?`<g class="fz ${esc(g.kind)}">${zp(`M${g.x} ${g.y}H${g.x+g.w}V${g.y+g.h}H${g.x}Z`)}<text x="${g.x+14}" y="${g.y+24}">${esc(g.label)}</text></g>`:`<g class="fz ${esc(g.kind)}"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}"/><text x="${g.x+14}" y="${g.y+24}">${esc(g.label)}</text></g>`).join('');
   const lb=[],bd=[];const ed=(D.edges||[]).map(e=>{const d=route(e);if(!d)return '';
     if(e.g&&DGT[e.g]&&e.gx!=null){const t=DGT[e.g],fs=D.gfs||13,w=Math.round(txW(t,fs)+(t.length>2?10:12)),h=fs+7;bd.push(`<g class="dg ${e.g}${e.gp?' plan':''}" transform="translate(${e.gx} ${e.gy})"><title>${esc(T_('dg.'+e.g))}${e.gt?'. '+esc(e.gt):''}</title><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${h/2}"/><text y="0.5" style="font-size:${fs}px">${esc(t)}</text></g>`)}
-    if(e.lb){let lx=e.lx,ly=e.ly,anc=e.anc||'middle';if(lx==null){const P=segs(d);let bi=1,bl=-1;for(let q=1;q<P.length;q++){const l=Math.hypot(P[q][0]-P[q-1][0],P[q][1]-P[q-1][1]);if(l>bl){bl=l;bi=q}}const [a,b]=[P[bi-1],P[bi]];if(Math.abs(a[1]-b[1])<1){lx=(a[0]+b[0])/2;ly=a[1]-9}else{lx=a[0]+9;ly=(a[1]+b[1])/2+5;anc='start'}}
+    if(e.lb){let lx=e.lx,ly=e.ly,anc=esc(e.anc)||'middle';if(lx==null){const P=segs(d);let bi=1,bl=-1;for(let q=1;q<P.length;q++){const l=Math.hypot(P[q][0]-P[q-1][0],P[q][1]-P[q-1][1]);if(l>bl){bl=l;bi=q}}const [a,b]=[P[bi-1],P[bi]];if(Math.abs(a[1]-b[1])<1){lx=(a[0]+b[0])/2;ly=a[1]-9}else{lx=a[0]+9;ly=(a[1]+b[1])/2+5;anc='start'}}
       // 걸음 번호(선 no=): 글 앞에 번호 동그라미, 글은 그 오른쪽부터
-      let nb='';if(e.no!=null&&!e.rot){const w=txW(e.lb,15)*1.05,sx=anc==='start'?lx:anc==='end'?lx-w-22:lx-(w+22)/2;nb=`<g class="fno flno ${e.k||(e.rel?'rel':'data')}"><circle cx="${(sx+8).toFixed(1)}" cy="${(ly-5).toFixed(1)}" r="9"/><text x="${(sx+8).toFixed(1)}" y="${(ly-4.4).toFixed(1)}">${esc(e.no)}</text></g>`;lx=+(sx+21).toFixed(1);anc='start'}
-      const t=nb+`<text class="flb ${e.k||(e.rel?'rel':'data')}" x="${lx}" y="${ly}" text-anchor="${anc}"${e.rot?` transform="rotate(${e.rot} ${lx} ${ly})"`:''}>${esc(e.lb)}</text>`+(e.lb2?`<text class="flb ${e.k||(e.rel?'rel':'data')} sm" x="${lx}" y="${ly+17}" text-anchor="${anc}">${esc(e.lb2)}</text>`:'');lb.push(t)}
+      let nb='';if(e.no!=null&&!e.rot){const w=txW(e.lb,15)*1.05,sx=anc==='start'?lx:anc==='end'?lx-w-22:lx-(w+22)/2;nb=`<g class="fno flno ${esc(e.k)||(e.rel?'rel':'data')}"><circle cx="${(sx+8).toFixed(1)}" cy="${(ly-5).toFixed(1)}" r="9"/><text x="${(sx+8).toFixed(1)}" y="${(ly-4.4).toFixed(1)}">${esc(e.no)}</text></g>`;lx=+(sx+21).toFixed(1);anc='start'}
+      const t=nb+`<text class="flb ${esc(e.k)||(e.rel?'rel':'data')}" x="${lx}" y="${ly}" text-anchor="${anc}"${e.rot?` transform="rotate(${e.rot} ${lx} ${ly})"`:''}>${esc(e.lb)}</text>`+(e.lb2?`<text class="flb ${esc(e.k)||(e.rel?'rel':'data')} sm" x="${lx}" y="${ly+17}" text-anchor="${anc}">${esc(e.lb2)}</text>`:'');lb.push(t)}
     // 흐르는 점: fig … flow 또는 선 anim=flow(anim=none이면 뺌). 움직임 줄이기 설정 · 인쇄에서는 멈춤
     // 선 모양(line=): round 모서리 둥글게 · curve 부드러운 곡선 · straight 첫 점에서 끝 점까지 곧게. 손그림은 곧은 조각에만 덧씌움
     const ds=lnShape(d,e.line);
@@ -102,12 +102,12 @@ function figSVG(D){const NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{i
     // 흐름: 실선은 위로 점이 지나가고, 점선 종류는 점선 무늬 자체가 흐름(끊어진 틈에 점이 보이지 않게)
     const flowOn=e.anim==='flow'||(D.flow&&e.anim!=='none'),dashed=/^(evt|ctrl|met|dlq|rule)$/.test(e.k||'');
     // 표 사이 관계(rel): 양 끝에 하나 · 0또는1 · 여럿 표시(까마귀발), 흐름 없음
-    if(e.rel){const [r1,r2]=e.rel.split(':'),rc=e.k||'rel';return `<path class="fe ${rc}" d="${d2}" marker-start="url(#fr-${D.id||'f'}-${r1})" marker-end="url(#fr-${D.id||'f'}-${r2})"/>`}
-    const fl=flowOn&&!dashed?`<path class="fflow ${e.k||'data'}" d="${d2}"/>`:'';
+    if(e.rel){const [r1,r2]=e.rel.split(':'),rc=esc(e.k)||'rel';return `<path class="fe ${rc}" d="${d2}" marker-start="url(#fr-${ID}-${r1})" marker-end="url(#fr-${ID}-${r2})"/>`}
+    const fl=flowOn&&!dashed?`<path class="fflow ${esc(e.k)||'data'}" d="${d2}"/>`:'';
     // 끝 모양(end=): none 없음 · both 양쪽 화살표 · dot 끝에 점
-    const mk_=(p_,k_)=>`url(#${p_}-${D.id||'f'}-${k_||'data'})`;
+    const mk_=(p_,k_)=>`url(#${p_}-${ID}-${esc(k_)||'data'})`;
     const me=e.end==='none'?'':` marker-end="${mk_(e.end==='dot'?'fo':'fa',e.k)}"`,ms=e.end==='both'?` marker-start="${mk_('fa',e.k)}"`:'';
-    const p=`<path class="fe ${e.k||'data'}${flowOn&&dashed?' fmarch':''}" d="${d2}"${ms}${me}/>`;
+    const p=`<path class="fe ${esc(e.k)||'data'}${flowOn&&dashed?' fmarch':''}" d="${d2}"${ms}${me}/>`;
     return p+fl}).join('');
   // 줄 모양 상자(fig … box=row): 아이콘 왼쪽, 이름 · 설명은 오른쪽에 왼쪽 맞춤. 크기(bw · bh · iw · ih)는 배치가 정함
   const rowNode=n=>{const W=n.bw,H=n.bh,iw=n.iw,ih=n.ih,x0=n.x-W/2,y0=n.y-H/2,ix=x0,iy=n.y-ih/2,tx0=x0+iw+10,f=v=>v.toFixed(1);
@@ -125,7 +125,7 @@ function figSVG(D){const NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{i
     const dr=n.vw?`<g class="fdr"><circle cx="${f(ix+iw-1)}" cy="${f(iy+ih-1)}" r="7.5"/><path d="M${f(ix+iw-4.5)} ${f(iy+ih-1)}h7M${f(ix+iw-1)} ${f(iy+ih-4.5)}v7"/></g>`:'';
     const aria=`role="button" aria-label="${esc([n.name,n.sub,n.alt,T_('a11y.open')].filter(Boolean).join(', '))}"`;
     const act=n.vw?` data-view="${esc(n.vw)}" tabindex="0" ${aria}`:'';
-    return `<g class="inode row ${n.st||''}" data-id="${esc(n.id)}"${act}>${n.vw?`<title>${esc(T_('view.open'))}</title>`:''}${hit}${ring}${ic}${tag}${no}${dr}${tx.join('')}</g>`};
+    return `<g class="inode row ${esc(n.st)}" data-id="${esc(n.id)}"${act}>${n.vw?`<title>${esc(T_('view.open'))}</title>`:''}${hit}${ring}${ic}${tag}${no}${dr}${tx.join('')}</g>`};
   // 표(table): 머리(테이블 이름 · 뜻)와 컬럼 줄(키 · 이름 · 타입 · 메모). 자리는 배치가 정함(tw: 칸 시작, rowY: 줄 가운데)
   const tableNode=n=>{const W=n.bw,H=n.bh,x0=n.x-W/2,y0=n.y-H/2,hd=34,px=x0+12,f=v=>v.toFixed(1),dash=/plan|skel/.test(n.st||'');
     const t=(c,x,y,s,a)=>`<text class="${c}" x="${f(x)}" y="${f(y)}"${a||''}>${esc(s)}</text>`;
@@ -137,7 +137,7 @@ function figSVG(D){const NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{i
     const tag=tg?`<g class="fsk"><rect x="${f(x0+W-tw)}" y="${f(y0-23)}" width="${f(tw)}" height="20" rx="1.5"/><text x="${f(x0+W-tw/2)}" y="${f(y0-12.5)}">${esc(tg)}</text></g>`:'';
     const cx=x0+W-17,cy=y0+17,dr=n.vw?`<g class="fdr"><circle cx="${f(cx)}" cy="${f(cy)}" r="8"/><path d="M${f(cx-3.5)} ${f(cy)}h7M${f(cx)} ${f(cy-3.5)}v7"/></g>`:'';
     const act=n.vw?` data-view="${esc(n.vw)}" tabindex="0" role="button" aria-label="${esc([n.name,n.alt,T_('a11y.open')].filter(Boolean).join(', '))}"`:'';
-    return `<g class="inode table ${n.st||''}" data-id="${esc(n.id)}"${act}>${n.vw?`<title>${esc(T_('view.open'))}</title>`:''}${frame}<rect class="fhit" x="${f(x0)}" y="${f(y0)}" width="${W}" height="${H}"/>${head}${rows}${tag}${dr}</g>`};
+    return `<g class="inode table ${esc(n.st)}" data-id="${esc(n.id)}"${act}>${n.vw?`<title>${esc(T_('view.open'))}</title>`:''}${frame}<rect class="fhit" x="${f(x0)}" y="${f(y0)}" width="${W}" height="${H}"/>${head}${rows}${tag}${dr}</g>`};
   const nd=Object.values(NS).map(n=>{if(n.cols)return tableNode(n);if(D.box==='row'&&n.bw)return rowNode(n);const I=n.I,ix=n.x-I.w/2,iy=n.y-I.h/2;
     // 카드(box=card): 아이콘을 둥근 네모 틀에. 만드는 중(plan · skel)이면 틀이 점선
     const dashed=/plan|skel/.test(n.st||''),card=D.box==='card';
@@ -158,23 +158,23 @@ function figSVG(D){const NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{i
     // 누를 수 있는 상자는 단추로 읽힘(이름 · 설명 · alt=). 그림 전체 설명은 <desc>
     const aria=`role="button" aria-label="${esc([n.name,n.sub,n.alt,T_('a11y.open')].filter(Boolean).join(', '))}"`;
     const act=n.vw?` data-view="${esc(n.vw)}" tabindex="0" ${aria}`:'';
-    return `<g class="inode ${n.st||''}" data-id="${esc(n.id)}"${act}>${n.vw?`<title>${esc(T_('view.open'))}</title>`:''}${hit}${ring}${ic}${tag}${no}${dr}${tx.join('')}</g>`}).join('');
+    return `<g class="inode ${esc(n.st)}" data-id="${esc(n.id)}"${act}>${n.vw?`<title>${esc(T_('view.open'))}</title>`:''}${hit}${ring}${ic}${tag}${no}${dr}${tx.join('')}</g>`}).join('');
   const ks=['data','ctrl','sync','dlq','met','evt','rule'];
   const ends=new Set((D.edges||[]).map(e=>e.end));
-  const mk=ks.map(k=>`<marker id="fa-${D.id||'f'}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" class="fm ${k}"/></marker>`+(ends.has('dot')?`<marker id="fo-${D.id||'f'}-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.8" stroke-width="3.6" class="fm ${k}"/></marker>`:'')).join('');
+  const mk=ks.map(k=>`<marker id="fa-${ID}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" class="fm ${k}"/></marker>`+(ends.has('dot')?`<marker id="fo-${ID}-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.8" stroke-width="3.6" class="fm ${k}"/></marker>`:'')).join('');
   // 관계 끝 표시: one ||, opt o|, many 까마귀발, many0 o+까마귀발. 표 테두리에 닿는 쪽이 x=20
   const RM={one:'<path d="M10 2V12M14 2V12"/>',opt:'<path d="M14 2V12"/><circle cx="7" cy="7" r="3.4"/>',many:'<path d="M8 7L20 1.5M8 7L20 12.5"/>',many0:'<path d="M9 7L20 1.5M9 7L20 12.5"/><circle cx="5.4" cy="7" r="3.4"/>'};
   const rels=new Set((D.edges||[]).flatMap(e=>e.rel?e.rel.split(':'):[]));
-  const rmk=[...rels].map(k=>`<marker id="fr-${D.id||'f'}-${k}" viewBox="0 0 20 14" refX="20" refY="7" markerWidth="20" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><g class="fr">${RM[k]}</g></marker>`).join('');
-  const ttl=esc(D.title||T_('fig.default')),act=D.nodes.some(n=>n.vw),did='fd-'+(D.id||'f');
+  const rmk=[...rels].map(k=>`<marker id="fr-${ID}-${k}" viewBox="0 0 20 14" refX="20" refY="7" markerWidth="20" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><g class="fr">${RM[k]}</g></marker>`).join('');
+  const ttl=esc(D.title||T_('fig.default')),act=D.nodes.some(n=>n.vw),did='fd-'+ID;
   // 누를 상자가 있으면 role=group(안의 단추가 읽히게), 없으면 한 장의 그림(role=img)
   // 모양(style=): 배치는 그대로, 색 · 선 · 모양만. blueprint는 제 바탕(파란 종이 + 모눈)을 깔음
   const look=D.style&&D.style!=='clean'?` s-${D.style}`:'';
-  const bp=D.style==='blueprint'?`<pattern id="fgrid-${D.id||'f'}" width="24" height="24" patternUnits="userSpaceOnUse"><path class="fgrid" d="M24 0H0V24"/></pattern>`:'';
-  const bg=D.style==='blueprint'?`<rect class="fbg" x="0" y="0" width="${D.w}" height="${D.h}"/><rect x="0" y="0" width="${D.w}" height="${D.h}" fill="url(#fgrid-${D.id||'f'})"/>`:'';
+  const bp=D.style==='blueprint'?`<pattern id="fgrid-${ID}" width="24" height="24" patternUnits="userSpaceOnUse"><path class="fgrid" d="M24 0H0V24"/></pattern>`:'';
+  const bg=D.style==='blueprint'?`<rect class="fbg" x="0" y="0" width="${D.w}" height="${D.h}"/><rect x="0" y="0" width="${D.w}" height="${D.h}" fill="url(#fgrid-${ID})"/>`:'';
   const svg=`<svg class="ifig${look}" viewBox="0 0 ${D.w} ${D.h}" role="${act?'group':'img'}" aria-label="${ttl}"${D.desc?` aria-describedby="${did}"`:''}><title>${ttl}</title>${D.desc?`<desc id="${did}">${esc(D.desc)}</desc>`:''}<defs>${mk}${rmk}${bp}</defs>${bg}${z}${ed}${nd}${lb.join('')}${bd.join('')}</svg>`;
   const L=D.legend||{};const LN=k=>T_('line.'+k);
-  const lg=[].concat((L.lines||[]).map(([k,t])=>`<span><i class="fl ${k}"></i>${esc(t||LN(k))}</span>`),(L.st||[]).map(([s,t])=>`<span><i class="fst ${s}"></i>${esc(t)}</span>`));
+  const lg=[].concat((L.lines||[]).map(([k,t])=>`<span><i class="fl ${esc(k)}"></i>${esc(t||LN(k))}</span>`),(L.st||[]).map(([s,t])=>`<span><i class="fst ${esc(s)}"></i>${esc(t)}</span>`));
   if(!lg.length||D.lgAt==='none')return svg;
   // legend=: 오른쪽 · 왼쪽은 세로 한 줄(좁은 화면에서는 아래 · 위로 떨어짐), 위 · 아래는 가로로 늘어놓음
   const p=`<p class="flg${D.lgAt==='top'?' top':''}">${lg.join('')}</p>`;

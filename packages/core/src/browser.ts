@@ -4,6 +4,7 @@
 //   archDeck.initialize({ startOnLoad: false }); await archDeck.run({ querySelector: '.dg' });
 //   const { svg } = await archDeck.render('id', text);
 // Markdown renderers write ```dg blocks as <pre><code class="language-dg">: those are found too.
+import { nodesOf } from './dom.js';
 import { renderFigure } from './element.js';
 import { DgError, parse as parseDg } from './dg/parse.js';
 
@@ -75,13 +76,13 @@ export async function run(o: RunOptions = {}): Promise<void> {
     el.setAttribute('data-dg', text);
     if (r.errors.length) {
       errors.push(`${el.id}: ${r.errors.join('; ')}`);
-      el.innerHTML = `<span role="alert" style="display:block;padding:8px 12px;border:1px solid #e03131;border-radius:8px;color:#c92a2a;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap">${esc(r.errors.join('\n'))}</span>`;
+      el.replaceChildren(...nodesOf(`<span role="alert" style="display:block;padding:8px 12px;border:1px solid #e03131;border-radius:8px;color:#c92a2a;font:13px/1.5 ui-monospace,monospace;white-space:pre-wrap">${esc(r.errors.join('\n'))}</span>`));
       continue;
     }
-    el.innerHTML = r.svg;
+    el.replaceChildren(...nodesOf(r.svg));
     const svg = el.querySelector('svg');
-    if (svg) { svg.style.maxWidth = '100%'; svg.style.height = 'auto'; svg.style.display = 'block'; }
-    if (el.tagName === 'PRE') { el.style.background = 'none'; el.style.padding = '0'; el.style.border = '0'; el.style.whiteSpace = 'normal'; }
+    if (svg) Object.assign(svg.style, { maxWidth: '100%', height: 'auto', display: 'block' });
+    if (el.tagName === 'PRE') Object.assign(el.style, { background: 'none', padding: '0', border: '0', whiteSpace: 'normal' });
     o.postRenderCallback?.(el.id);
   }
   if (errors.length) {

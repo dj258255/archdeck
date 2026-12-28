@@ -1,5 +1,5 @@
 // The extension in a real VS Code, with a profile of its own that is removed afterwards (a window opens for a few seconds):
-//   node test/app.mjs      SHOTS=<folder> also saves screenshots, CLICK=x,y clicks there in the picture first, DARK=1 the dark theme
+//   node test/app.mjs      SHOTS=<folder> also saves screenshots, CLICK=x,y clicks there in the picture first, DARK=1 the dark theme, NOTE=<file.md> another note
 import { spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -13,7 +13,7 @@ const dir = mkdtempSync(join(tmpdir(), 'adv-')), deck = join(dir, 'deck'), shots
 cpSync(join(ext, '../../examples/online-shop'), deck, { recursive: true, filter: (f) => !/\/dist$/.test(f) });
 mkdirSync(join(deck, 'diagrams/order'));
 for (const f of ['order', 'stock']) renameSync(join(deck, `diagrams/${f}.dg`), join(deck, `diagrams/order/${f}.dg`));
-writeFileSync(join(deck, 'note.md'), `# 주문 처리\n\n아래는 노트 안에 쓴 그림.\n\n\`\`\`dg\n${readFileSync(join(deck, 'diagrams/order/stock.dg'), 'utf8')}\`\`\`\n`);
+writeFileSync(join(deck, 'note.md'), process.env.NOTE ? readFileSync(process.env.NOTE) : `# 주문 처리\n\n아래는 노트 안에 쓴 그림.\n\n\`\`\`dg\n${readFileSync(join(deck, 'diagrams/order/stock.dg'), 'utf8')}\`\`\`\n`);
 mkdirSync(join(dir, 'user/User'), { recursive: true });
 writeFileSync(join(dir, 'user/User/settings.json'), JSON.stringify({ 'workbench.startupEditor': 'none', 'telemetry.telemetryLevel': 'off', 'update.mode': 'none', 'extensions.autoUpdate': false, 'security.workspace.trust.enabled': false, 'workbench.colorTheme': process.env.DARK ? 'Default Dark Modern' : 'Default Light Modern', 'window.autoDetectColorScheme': false, 'chat.disableAIFeatures': true }));
 const env = { ...process.env, SHOTS: shots ?? '' };

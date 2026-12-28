@@ -26,10 +26,10 @@ if (process.argv.includes('--vsix')) {
 <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/>
 <Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true"/><Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/${p.icon}" Addressable="true"/></Assets>
 </PackageManifest>`,
-    '[Content_Types].xml': '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="json" ContentType="application/json"/><Default Extension="cjs" ContentType="application/javascript"/><Default Extension="md" ContentType="text/markdown"/><Default Extension="txt" ContentType="text/plain"/><Default Extension="png" ContentType="image/png"/><Default Extension="woff2" ContentType="font/woff2"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>',
+    '[Content_Types].xml': '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="json" ContentType="application/json"/><Default Extension="cjs" ContentType="application/javascript"/><Default Extension="css" ContentType="text/css"/><Default Extension="md" ContentType="text/markdown"/><Default Extension="txt" ContentType="text/plain"/><Default Extension="png" ContentType="image/png"/><Default Extension="woff2" ContentType="font/woff2"/><Default Extension="vsixmanifest" ContentType="text/xml"/></Types>',
   };
   const add = (f) => { files[`extension/${relative(root, f).split('\\').join('/')}`] = readFileSync(f); };
-  for (const f of ['package.json', 'package.nls.json', 'package.nls.ko.json', 'language-configuration.json', 'README.md', p.icon, 'syntaxes/archdeck.tmLanguage.json', 'dist/extension.cjs']) add(at(f));
+  for (const f of ['package.json', 'package.nls.json', 'package.nls.ko.json', 'language-configuration.json', 'README.md', 'preview.css', p.icon, 'syntaxes/archdeck.tmLanguage.json', 'dist/extension.cjs']) add(at(f));
   for (const f of ['LICENSE', 'NOTICE']) if (existsSync(at(f))) files[`extension/${f}.txt`] = readFileSync(at(f));
   for (const f of readdirSync(at('dist/fonts'))) add(at('dist/fonts', f));
   writeFileSync(at('dist/archdeck.vsix'), zip(files));

@@ -1,5 +1,5 @@
 // The plugin in a real Obsidian, with a vault and a profile of its own that are removed afterwards (a window opens for a few seconds):
-//   node test/app.mjs      SHOTS=<folder> also saves screenshots, CLICK=x,y clicks there in the picture first, DARK=1 the dark theme
+//   node test/app.mjs      SHOTS=<folder> also saves screenshots, CLICK=x,y clicks there in the picture first, DARK=1 the dark theme, NOTE=<file.md> another note
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ const dir = mkdtempSync(join(tmpdir(), 'ado-')), vault = join(dir, 'vault'), at 
 cpSync(join(root, '../../examples/online-shop'), at('구성도'), { recursive: true, filter: (f) => !/\/dist$/.test(f) });
 mkdirSync(at('구성도/diagrams/주문'));
 for (const f of ['order', 'stock']) renameSync(at(`구성도/diagrams/${f}.dg`), at(`구성도/diagrams/주문/${f}.dg`));
-writeFileSync(at('노트.md'), `# 주문 처리\n\n노트 안에 쓴 그림.\n\n\`\`\`dg\n${readFileSync(at('구성도/diagrams/주문/stock.dg'), 'utf8')}\`\`\`\n\n\`\`\`dg\nfig a "A"\nnope\n\`\`\`\n`);
+writeFileSync(at('노트.md'), process.env.NOTE ? readFileSync(process.env.NOTE) : `# 주문 처리\n\n노트 안에 쓴 그림.\n\n\`\`\`dg\n${readFileSync(at('구성도/diagrams/주문/stock.dg'), 'utf8')}\`\`\`\n\n\`\`\`dg\nfig a "A"\nnope\n\`\`\`\n`);
 cpSync(join(root, 'dist'), at('.obsidian/plugins/archdeck'), { recursive: true });
 writeFileSync(at('.obsidian/community-plugins.json'), '["archdeck"]');
 if (process.env.DARK) writeFileSync(at('.obsidian/appearance.json'), '{"theme":"obsidian"}');
@@ -58,7 +58,12 @@ try {
   await wait(600); await shot('code');
   await ev(`await app.workspace.getLeaf().openFile(app.vault.getAbstractFileByPath('노트.md'),{state:{mode:'preview'}})`);
   await until('a picture in the note', `const i=document.querySelector('.archdeck-img');return i&&i.complete&&i.naturalWidth>100`);
-  await until('the error of the other block', `return [...document.querySelectorAll('.archdeck-in-note')].filter(x=>x.offsetParent).length===1`);
+  const seen = `[...document.querySelectorAll('.archdeck-img')].filter(x=>x.offsetParent).map(x=>/archdeck-(light|dark)/.exec(x.className)[1]).join()`;
+  for (const theme of process.env.DARK ? ['light', 'dark'] : ['dark', 'light']) {
+    await ev(`document.body.classList.toggle('theme-dark',${theme === 'dark'});document.body.classList.toggle('theme-light',${theme !== 'dark'})`);
+    assert.equal(await ev(`return ${seen}`), theme, `the ${theme} picture alone`);
+  }
+  if (!process.env.NOTE) await until('the error of the other block', `return [...document.querySelectorAll('.archdeck-in-note')].filter(x=>x.offsetParent).length===1`);
   console.log('ok a dg block in a note, and its error');
   await wait(500); await shot('note');
   await ev(`await app.commands.executeCommandById('archdeck:new')`);

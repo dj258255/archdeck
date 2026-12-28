@@ -5,6 +5,7 @@
 import { buildDeck } from './deck/build.js';
 import { decodeText } from './deck/bytes.js';
 import { figureSVG } from './deck/export.js';
+import { nodesOf } from './dom.js';
 
 export interface RenderedFigure { svg: string; errors: string[] }
 
@@ -66,11 +67,11 @@ export class ArchDeckFigure extends Base {
   #show(r: RenderedFigure) {
     const root = this.shadowRoot!;
     if (r.errors.length) {
-      root.innerHTML = `${STYLE}<pre class="err" role="alert">${esc(r.errors.join('\n'))}</pre>`;
+      root.replaceChildren(...nodesOf(`${STYLE}<pre class="err" role="alert">${esc(r.errors.join('\n'))}</pre>`));
       this.dispatchEvent(new CustomEvent('archdeck-error', { detail: { errors: r.errors }, bubbles: true, composed: true }));
       return;
     }
-    root.innerHTML = STYLE + r.svg;
+    root.replaceChildren(...nodesOf(STYLE + r.svg));
     this.dispatchEvent(new CustomEvent('archdeck-render', { bubbles: true, composed: true }));
   }
 }

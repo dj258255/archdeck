@@ -92,22 +92,17 @@ if(l!=='ko'&&l!=='en')l=(navigator.language||'').indexOf('ko')===0?'ko':'en';doc
 
 <section id="install">
 <h2><span data-l="ko">설치</span><span data-l="en">Install</span></h2>
-<p><span data-l="ko">Node 22 이상 필요. npm 등록 전이라 저장소를 받아 사용.</span><span data-l="en">Needs Node 22 or newer. Not on npm yet, so it runs from the repository.</span></p>
-<div class="code"><pre>git clone https://github.com/dj258255/archdeck ~/archdeck
-cd ~/archdeck
-npx pnpm@12.10.1 install
-npx pnpm@12.10.1 build</pre></div>
-<p><span data-l="ko">그림을 넣을 프로젝트 폴더에서 한 번 실행. 있던 파일은 그대로 두고 필요한 부분만 더함.</span><span data-l="en">Then once in your project. Files that exist are kept or only added to.</span></p>
-<div class="code" data-l="ko"><pre>node ~/archdeck/packages/cli/dist/cli.js init . --lang ko --command "node $HOME/archdeck/packages/cli/dist/cli.js"</pre></div>
-<div class="code" data-l="en"><pre>node ~/archdeck/packages/cli/dist/cli.js init . --command "node $HOME/archdeck/packages/cli/dist/cli.js"</pre></div>
+<p><span data-l="ko">Node 22 이상 필요. 그림을 넣을 프로젝트 폴더에서 한 번 실행. 있던 파일은 그대로 두고 필요한 부분만 더함.</span><span data-l="en">Needs Node 22 or newer. Run it once in your project. Files that exist are kept or only added to.</span></p>
+<div class="code" data-l="ko"><pre>npx archdeck init --lang ko</pre></div>
+<div class="code" data-l="en"><pre>npx archdeck init</pre></div>
 <h3><span data-l="ko">MCP만 따로</span><span data-l="en">Only the MCP server</span></h3>
-<div class="code"><pre>claude mcp add archdeck -- node "$HOME/archdeck/packages/cli/dist/cli.js" mcp</pre></div>
-<p><span data-l="ko">다른 MCP 프로그램의 설정 파일에는 아래처럼. 경로는 절대 경로로.</span><span data-l="en">For the settings file of another MCP client. Use the absolute path.</span></p>
+<div class="code"><pre>claude mcp add archdeck -- npx -y archdeck mcp</pre></div>
+<p><span data-l="ko">다른 MCP 프로그램의 설정 파일에는 아래처럼.</span><span data-l="en">For the settings file of another MCP client.</span></p>
 <div class="code"><pre>{
   "mcpServers": {
     "archdeck": {
-      "command": "node",
-      "args": ["/path/to/archdeck/packages/cli/dist/cli.js", "mcp"]
+      "command": "npx",
+      "args": ["-y", "archdeck", "mcp"]
     }
   }
 }</pre></div>
@@ -159,7 +154,7 @@ jobs:
         with:
           files: README.md docs</pre></div>
 <p><span data-l="ko">내 컴퓨터에서 바로 할 때:</span><span data-l="en">Or on your own machine:</span></p>
-<div class="code"><pre>node ~/archdeck/packages/cli/dist/cli.js md README.md --write</pre></div>
+<div class="code"><pre>npx archdeck md README.md --write</pre></div>
 </section>
 
 <section id="editors">

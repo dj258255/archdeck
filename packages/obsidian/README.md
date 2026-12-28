@@ -12,6 +12,10 @@ Everything runs in the app; nothing is sent anywhere.
 - 노트 안 ` ```dg ` 블록도 그림으로 보임
 - 명령 「새 아키텍처 그림」
 
+## Install
+
+[Add to Obsidian](https://community.obsidian.md/plugins/archdeck), or search for Archdeck under Settings → Community plugins. Needs Obsidian 1.8.7 or newer. / 설정 → 커뮤니티 플러그인에서 Archdeck 검색. 옵시디언 1.8.7 이상
+
 ## Install by hand
 
 Copy `main.js`, `manifest.json` and `styles.css` of a [release](https://github.com/dj258255/archdeck/releases) to `<vault>/.obsidian/plugins/archdeck/` and turn the plugin on under Settings → Community plugins.

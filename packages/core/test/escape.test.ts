@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { buildDeck, figureSVG } from '../dist/index.js';
 import { renderFigure } from '../dist/element.js';
 
-const BAD = ['"><img/src=x/onerror=PWN()>', "'><img/src=x/onerror=PWN()>", '"onload="PWN()'];
+const BAD = ['x"><img/src=x/onerror=PWN()>', '"><img/src=x/onerror=PWN()>', "'><img/src=x/onerror=PWN()>", '"onload="PWN()'];
 const RAW = /<img\/src|" ?onload="PWN/;
 const two = 'node a "A"\nnode b "B"\n';
 const node = ['icon', 'logo', 'st', 'tag', 'own', 'view', 'no', 'alt', 'ex', 'ev', 'col', 'row'], edge = ['k', 'g', 'gt', 'anc', 'via', 'from', 'to', 'd', 'no', 'in', 'out', 'step', 'ev'];

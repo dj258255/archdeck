@@ -69,7 +69,7 @@ function lnShape(d,shape){if(!shape||shape==='ortho')return d;const P=[];let x=0
     const r=shape==='curve'?Math.min(l1,l2)/2:Math.min(12,l1/2,l2/2);if(r<0.5){o+=`L${f(b[0])} ${f(b[1])}`;continue}
     const p1=[b[0]+(a[0]-b[0])*r/l1,b[1]+(a[1]-b[1])*r/l1],p2=[b[0]+(c[0]-b[0])*r/l2,b[1]+(c[1]-b[1])*r/l2];o+=`L${f(p1[0])} ${f(p1[1])}Q${f(b[0])} ${f(b[1])} ${f(p2[0])} ${f(p2[1])}`}
   const z=P[P.length-1];return o+`L${f(z[0])} ${f(z[1])}`}
-function figSVG(D){const NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{if(n.cols){NS[n.id]=Object.assign({},n,{I:{lg:null,w:n.bw,h:n.bh},bot:n.y+n.bh/2});return}if(D.box==='row'&&n.bw){NS[n.id]=Object.assign({},n,{I:{lg:null,w:n.bw,h:n.bh},bot:n.y+n.bh/2+6});return}const I=figIco(n);NS[n.id]=Object.assign({},n,{I,bot:n.y+I.h/2+28+(n.sub?20:0)+(n.ex?19:0)+(n.own?19:0)+9})});
+function figSVG(D){const ID=esc(D.id||'f'),NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{if(n.cols){NS[n.id]=Object.assign({},n,{I:{lg:null,w:n.bw,h:n.bh},bot:n.y+n.bh/2});return}if(D.box==='row'&&n.bw){NS[n.id]=Object.assign({},n,{I:{lg:null,w:n.bw,h:n.bh},bot:n.y+n.bh/2+6});return}const I=figIco(n);NS[n.id]=Object.assign({},n,{I,bot:n.y+I.h/2+28+(n.sub?20:0)+(n.ex?19:0)+(n.own?19:0)+9})});
   const side=(n,s)=>{const I=n.I,p=6;return s==='l'?[n.x-I.w/2-p,n.y]:s==='r'?[n.x+I.w/2+p,n.y]:s==='t'?[n.x,n.y-I.h/2-p]:[n.x,n.bot]};
   const route=e=>{if(e.d)return e.d;const a=NS[e.f],b=NS[e.t];if(!a||!b)return '';const fs=e.fs||(b.x>a.x+20?'r':b.x<a.x-20?'l':b.y>a.y?'b':'t'),ts=e.ts||(fs==='r'?'l':fs==='l'?'r':fs==='b'?'t':'b');
     const [x1,y1]=side(a,fs),[x2,y2]=side(b,ts);const hz=fs==='l'||fs==='r',hz2=ts==='l'||ts==='r';
@@ -102,10 +102,10 @@ function figSVG(D){const NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{i
     // 흐름: 실선은 위로 점이 지나가고, 점선 종류는 점선 무늬 자체가 흐름(끊어진 틈에 점이 보이지 않게)
     const flowOn=e.anim==='flow'||(D.flow&&e.anim!=='none'),dashed=/^(evt|ctrl|met|dlq|rule)$/.test(e.k||'');
     // 표 사이 관계(rel): 양 끝에 하나 · 0또는1 · 여럿 표시(까마귀발), 흐름 없음
-    if(e.rel){const [r1,r2]=e.rel.split(':'),rc=esc(e.k)||'rel';return `<path class="fe ${rc}" d="${d2}" marker-start="url(#fr-${D.id||'f'}-${r1})" marker-end="url(#fr-${D.id||'f'}-${r2})"/>`}
+    if(e.rel){const [r1,r2]=e.rel.split(':'),rc=esc(e.k)||'rel';return `<path class="fe ${rc}" d="${d2}" marker-start="url(#fr-${ID}-${r1})" marker-end="url(#fr-${ID}-${r2})"/>`}
     const fl=flowOn&&!dashed?`<path class="fflow ${esc(e.k)||'data'}" d="${d2}"/>`:'';
     // 끝 모양(end=): none 없음 · both 양쪽 화살표 · dot 끝에 점
-    const mk_=(p_,k_)=>`url(#${p_}-${D.id||'f'}-${esc(k_)||'data'})`;
+    const mk_=(p_,k_)=>`url(#${p_}-${ID}-${esc(k_)||'data'})`;
     const me=e.end==='none'?'':` marker-end="${mk_(e.end==='dot'?'fo':'fa',e.k)}"`,ms=e.end==='both'?` marker-start="${mk_('fa',e.k)}"`:'';
     const p=`<path class="fe ${esc(e.k)||'data'}${flowOn&&dashed?' fmarch':''}" d="${d2}"${ms}${me}/>`;
     return p+fl}).join('');
@@ -161,17 +161,17 @@ function figSVG(D){const NS={};const SK=D.style==='sketch';D.nodes.forEach(n=>{i
     return `<g class="inode ${esc(n.st)}" data-id="${esc(n.id)}"${act}>${n.vw?`<title>${esc(T_('view.open'))}</title>`:''}${hit}${ring}${ic}${tag}${no}${dr}${tx.join('')}</g>`}).join('');
   const ks=['data','ctrl','sync','dlq','met','evt','rule'];
   const ends=new Set((D.edges||[]).map(e=>e.end));
-  const mk=ks.map(k=>`<marker id="fa-${D.id||'f'}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" class="fm ${k}"/></marker>`+(ends.has('dot')?`<marker id="fo-${D.id||'f'}-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.8" stroke-width="3.6" class="fm ${k}"/></marker>`:'')).join('');
+  const mk=ks.map(k=>`<marker id="fa-${ID}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1.5L9 5L1 8.5" class="fm ${k}"/></marker>`+(ends.has('dot')?`<marker id="fo-${ID}-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.8" stroke-width="3.6" class="fm ${k}"/></marker>`:'')).join('');
   // 관계 끝 표시: one ||, opt o|, many 까마귀발, many0 o+까마귀발. 표 테두리에 닿는 쪽이 x=20
   const RM={one:'<path d="M10 2V12M14 2V12"/>',opt:'<path d="M14 2V12"/><circle cx="7" cy="7" r="3.4"/>',many:'<path d="M8 7L20 1.5M8 7L20 12.5"/>',many0:'<path d="M9 7L20 1.5M9 7L20 12.5"/><circle cx="5.4" cy="7" r="3.4"/>'};
   const rels=new Set((D.edges||[]).flatMap(e=>e.rel?e.rel.split(':'):[]));
-  const rmk=[...rels].map(k=>`<marker id="fr-${D.id||'f'}-${k}" viewBox="0 0 20 14" refX="20" refY="7" markerWidth="20" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><g class="fr">${RM[k]}</g></marker>`).join('');
-  const ttl=esc(D.title||T_('fig.default')),act=D.nodes.some(n=>n.vw),did='fd-'+(D.id||'f');
+  const rmk=[...rels].map(k=>`<marker id="fr-${ID}-${k}" viewBox="0 0 20 14" refX="20" refY="7" markerWidth="20" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><g class="fr">${RM[k]}</g></marker>`).join('');
+  const ttl=esc(D.title||T_('fig.default')),act=D.nodes.some(n=>n.vw),did='fd-'+ID;
   // 누를 상자가 있으면 role=group(안의 단추가 읽히게), 없으면 한 장의 그림(role=img)
   // 모양(style=): 배치는 그대로, 색 · 선 · 모양만. blueprint는 제 바탕(파란 종이 + 모눈)을 깔음
   const look=D.style&&D.style!=='clean'?` s-${D.style}`:'';
-  const bp=D.style==='blueprint'?`<pattern id="fgrid-${D.id||'f'}" width="24" height="24" patternUnits="userSpaceOnUse"><path class="fgrid" d="M24 0H0V24"/></pattern>`:'';
-  const bg=D.style==='blueprint'?`<rect class="fbg" x="0" y="0" width="${D.w}" height="${D.h}"/><rect x="0" y="0" width="${D.w}" height="${D.h}" fill="url(#fgrid-${D.id||'f'})"/>`:'';
+  const bp=D.style==='blueprint'?`<pattern id="fgrid-${ID}" width="24" height="24" patternUnits="userSpaceOnUse"><path class="fgrid" d="M24 0H0V24"/></pattern>`:'';
+  const bg=D.style==='blueprint'?`<rect class="fbg" x="0" y="0" width="${D.w}" height="${D.h}"/><rect x="0" y="0" width="${D.w}" height="${D.h}" fill="url(#fgrid-${ID})"/>`:'';
   const svg=`<svg class="ifig${look}" viewBox="0 0 ${D.w} ${D.h}" role="${act?'group':'img'}" aria-label="${ttl}"${D.desc?` aria-describedby="${did}"`:''}><title>${ttl}</title>${D.desc?`<desc id="${did}">${esc(D.desc)}</desc>`:''}<defs>${mk}${rmk}${bp}</defs>${bg}${z}${ed}${nd}${lb.join('')}${bd.join('')}</svg>`;
   const L=D.legend||{};const LN=k=>T_('line.'+k);
   const lg=[].concat((L.lines||[]).map(([k,t])=>`<span><i class="fl ${esc(k)}"></i>${esc(t||LN(k))}</span>`),(L.st||[]).map(([s,t])=>`<span><i class="fst ${esc(s)}"></i>${esc(t)}</span>`));

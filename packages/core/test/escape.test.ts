@@ -1,6 +1,7 @@
 // A .dg can come from anyone (a README, a shared link): no value of it may become markup of the page.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { buildDeck, figureSVG } from '../dist/index.js';
 import { renderFigure } from '../dist/element.js';
 
 const BAD = ['"><img/src=x/onerror=PWN()>', "'><img/src=x/onerror=PWN()>", '"onload="PWN()'];
@@ -26,6 +27,12 @@ describe('values of a .dg never become markup', () => {
   for (const [name, dg] of cases) it(name, () => {
     for (const p of BAD) {
       assert.doesNotMatch(renderFigure(dg(p)).svg, RAW, p);
+    }
+  });
+  it('a file name that stands in for the id', () => {
+    for (const p of BAD) for (const look of ['', ' style=blueprint']) {
+      const r = buildDeck({ 'deck.json': '{"title":"T"}', [`diagrams/${p.replaceAll('/', ' ')}.dg`]: `${look && `fig a "A"${look}\n`}${two}a -> b "x" end=both\n` });
+      for (const f of Object.values(r.figures)) assert.doesNotMatch(figureSVG(f), /<img src|" ?onload="PWN/, p);
     }
   });
 });

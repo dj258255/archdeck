@@ -102,12 +102,15 @@ function draw(blocks: Block[], input: string, dir: string, font: Font, log: (m: 
 const url = (file: string, md: string) => encodeURI(relative(dirname(md), file).split('\\').join('/')).replace(/\(/g, '%28').replace(/\)/g, '%29');
 const imageLink = (im: Image, md: string) => `![${im.title.replace(/[[\]]/g, '')}](${url(im.file, md)})`;
 const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-/** What --write puts in: GitHub picks the picture by the theme of the reader; other viewers show the <img>. */
-const pictureLink = (im: Image, md: string, more = '') => (im.dark
-  ? `<picture><source media="(prefers-color-scheme: dark)" srcset="${attr(url(im.dark.file, md))}"><img alt="${attr(im.title)}" src="${attr(url(im.file, md))}"${more}></picture>`
-  : imageLink(im, md));
-/** An image line written by imageLink or pictureLink. Group 1: attributes added by hand after src, such as width. */
-const OURS = /^(?:!\[.*\]\(.*\)|<picture><source media="\(prefers-color-scheme: dark\)" srcset="[^"]*"><img alt="[^"]*" src="[^"]*"((?:\s[^>]*)?)><\/picture>)\s*$/;
+/** What --write puts in. GitHub hides the link of the other theme by its #gh-...-mode-only end, also when the reader's
+ *  GitHub and system themes differ, where <picture> shows the wrong one. GitHub drops style=; elsewhere it leaves the light one. */
+const pictureLink = (im: Image, md: string, more = '') => {
+  if (!im.dark) return imageLink(im, md);
+  const link = (file: string, mode: string, hide = '') => { const u = attr(url(file, md)); return `<a href="${u}#gh-${mode}-mode-only"${hide}><img alt="${attr(im.title)}" src="${u}"${more}></a>`; };
+  return link(im.file, 'light') + link(im.dark.file, 'dark', ' style="display:none"');
+};
+/** An image line written by imageLink or pictureLink. Group 1: attributes added by hand after the first src, such as width. */
+const OURS = /^(?:!\[.*\]\(.*\)|<a href="[^"]*#gh-light-mode-only"><img alt="[^"]*" src="[^"]*"((?:\s[^>]*)?)><\/a><a href="[^"]*#gh-dark-mode-only"[^>]*><img [^>]*><\/a>)\s*$/;
 
 export function markdown(input: string, out: string | undefined, assets: string | undefined, font: Font): number {
   const md = readText(input).replace(/\r\n?/g, '\n');

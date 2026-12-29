@@ -49,4 +49,13 @@ describe('labels and borders stay clear', () => {
     const [o, i] = left(layout(s)), [ro, ri] = left(layout(s, {}, { reference: true }));
     assert.ok(i - o >= 10 && ri - ro < 10);
   });
+  it('a row read from right to left has straight lines; a line that closes a loop still goes around', () => {
+    const head = 'fig a "A"\ncols x y\nnode p "P" col=x\nnode q "Q" col=y\n';
+    const pts = (r: { figure: Figure }) => (r.figure.edges as unknown as { d: string }[]).map((e) => pathPts(e.d).length);
+    assert.deepEqual(pts(layout(parse(`${head}q -> p\n`))), [2]);
+    assert.ok(pts(layout(parse(`${head}q -> p\n`), {}, { reference: true }))[0] > 2);
+    const [on, back] = pts(layout(parse(`${head}p -> q\nq -> p\n`)));
+    assert.equal(on, 2);
+    assert.ok(back > 2);
+  });
 });

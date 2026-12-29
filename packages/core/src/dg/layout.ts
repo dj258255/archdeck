@@ -600,6 +600,21 @@ const SIDE_OUT: Record<Side, number> = { r: 0, l: 1, b: 2, t: 3 };
 const DIRS: [number, number][] = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const pkey = (p: Pt) => `${p[0]},${p[1]}`;
 
+/** Lines whose end leads back to their start. A line to the left that is not one of these just goes on, as in rows read in turns. */
+function loopEdges(E: DgEdge[]): Set<number> {
+  const next = new Map<string, string[]>();
+  for (const e of E) next.set(e.f, [...(next.get(e.f) ?? []), e.t]);
+  const reaches = (a: string, b: string) => {
+    const seen = new Set([a]), todo = [a];
+    for (let k = todo.pop(); k !== undefined; k = todo.pop()) {
+      if (k === b) return true;
+      for (const t of next.get(k) ?? []) if (!seen.has(t)) { seen.add(t); todo.push(t); }
+    }
+    return false;
+  };
+  return new Set(E.flatMap((e, k) => (reaches(e.t, e.f) ? [k] : [])));
+}
+
 class Router {
   obs = new Map<string, Rect[]>();
   ports = new Map<string, Port[]>();
@@ -619,11 +634,14 @@ class Router {
   /** Opened boxes: a line that neither starts nor ends in one goes around it when it can. */
   private zoneOf: Map<string, string[]>;
   private rooms: { has: Set<string>; at: Rect[] }[];
+  /** Lines that close a loop; null in reference mode, where every line to the left counts as one. */
+  private loops: Set<number> | null = null;
   /** Unit segments (numbered like occ) that lie along a zone border. */
   private along: Uint8Array | null = null;
 
   constructor(S: DgSpec, L: Placed, ex: number[] = [], ey: number[] = [], zones: DgZone[] = [], tidy = false) {
     this.rim = new Set(S.edges.flatMap((e, k) => ([e.f, e.t].some((x) => x.startsWith('@') && zones.some((z) => z._exp && z.id === x.slice(1))) ? [k] : [])));
+    if (tidy) this.loops = loopEdges(S.edges);
     this.zoneOf = new Map(zones.map((z) => [z.id, z.members]));
     this.rooms = zones.filter((z) => z._exp).map((z) => ({ has: new Set(z.members), at: z._cov as Rect[] }));
     this.rel = new Set(S.edges.flatMap((e, k) => (e._fr !== undefined ? [k] : [])));
@@ -763,13 +781,16 @@ class Router {
     }
   }
 
+  /** Closes no loop: to the left along a row it is drawn straight, like a line to the right. */
+  onward(eid: number): boolean { return this.loops !== null && !this.loops.has(eid); }
+
   route(eid: number, e: DgEdge, N: Map<string, DgNode>, toPts: [Pt, number[]][] | null, fromPts: [Pt, Side][] | null): RouteRes | null {
     const fN = N.get(e.f), tN = N.get(e.t);
     const [ax, ay] = fromPts === null ? [NX(fN as DgNode), NY(fN as DgNode)] : fromPts[Math.floor(fromPts.length / 2)][0];
     const fs = e.from as Side | undefined, ts = e.to as Side | undefined;
     const [tx, ty] = toPts === null ? [NX(tN as DgNode), NY(tN as DgNode)] : toPts[Math.floor(toPts.length / 2)][0];
     const dx = tx - ax, dy = ty - ay;
-    const back = toPts === null && fromPts === null && dx < -40;
+    const back = toPts === null && fromPts === null && dx < -40 && !(Math.abs(dy) < 1 && this.onward(eid));
     const sideCost = (s: Side, dx: number, dy: number) => {
       if (back) return s === 't' || s === 'b' ? 0 : 300;
       const want = { r: dx, l: -dx, b: dy, t: -dy }[s];
@@ -1274,17 +1295,17 @@ function buildOnce(S: DgSpec, LOGO: LogoRatios, log: (m: string) => void, top: M
     return out;
   };
   const E = S.edges;
-  const est = (e: DgEdge) => {
+  const est = (e: DgEdge, k: number) => {
     if (e.t.includes('~')) return 9e6;
     if ((e.f + e.t).includes('@')) return 8e6;
     const a = N.get(e.f) as DgNode, b = N.get(e.t) as DgNode;
     let v = Math.abs(NX(a) - NX(b)) + Math.abs(NY(a) - NY(b));
-    if (NX(b) < NX(a) - 20) v += 4000;
+    if (NX(b) < NX(a) - 20 && !(NY(a) === NY(b) && R.onward(k))) v += 4000;
     if (e.via) v += 8000;
     if (e.prio) v = Number(e.prio);
     return v;
   };
-  const order = E.map((_, k) => [est(E[k]), k] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[1]);
+  const order = E.map((_, k) => [est(E[k], k), k] as const).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[1]);
   let res = new Map<number, RouteRes | null>();
   const doEdge = (k: number) => {
     const e = E[k];

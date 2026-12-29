@@ -1,6 +1,6 @@
 {
   "name": "archdeck-obsidian",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Obsidian plugin: .dg files open as pictures and dg blocks in notes are drawn",
   "license": "Apache-2.0",
   "type": "module",
